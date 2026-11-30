@@ -9,7 +9,7 @@ from content_soft import TYPE, SOFT_BIG, SIGNALS
 HERE = os.path.dirname(__file__)
 
 S.update({
-    "pa_data": ("FY2025 improper payments dataset: every program's results, root causes, recoveries and compliance (FY2004–FY2025)", "PaymentAccuracy.gov (OMB and CFO Council); totals summed by FraudBad", "Nov 9, 2026", "https://paymentaccuracy.gov/assets/files/FY2025_Dataset.xlsx"),
+    "pa_data": ("FY2026 improper payments dataset: every program's results, root causes, recoveries and compliance (FY2004–FY2026)", "PaymentAccuracy.gov (OMB and CFO Council); totals summed by FraudBad", "Nov 30, 2026", "https://paymentaccuracy.gov/assets/files/FY2026_Dataset.xlsx"),
     "pa_site": ("Agencies & programs: improper payment rates, FY2025", "PaymentAccuracy.gov", "accessed Nov 9, 2026", "https://www.paymentaccuracy.gov/agencies-and-programs"),
     "omb_m2119": ("M-21-19: Appendix C to Circular A-123, Requirements for Payment Integrity Improvement (root-cause definitions, Table 3)", "Office of Management and Budget", "Mar 5, 2021", "https://www.whitehouse.gov/wp-content/uploads/2021/03/M-21-19.pdf"),
     "gao_cfs": ("GAO-26-108073: audit of the FY2025 and FY2024 consolidated financial statements of the U.S. government", "U.S. Government Accountability Office", "Mar 19, 2026", "https://www.gao.gov/products/GAO-26-108073"),
@@ -35,29 +35,35 @@ TIERS.update({
 })
 
 # ------------------------------------------------------------------ the ledger (official dataset)
-L = json.load(open(os.path.join(HERE, "data", "ledger_fy2025.json")))
+LFY = 2026   # latest fiscal year in PaymentAccuracy.gov's dataset (data/pa/FY2026_Dataset.xlsx)
+CFY = 2025   # latest year with compliance ratings in that file
+L = json.load(open(os.path.join(HERE, "data", f"ledger_fy{LFY}.json")))
 YEARS = {int(k): v for k, v in L["years"].items()}
-PROGS = L["programs_2025"]
-RC = L["root_causes_2025_m"]
+PROGS = L[f"programs_{LFY}"]
+RC = L[f"root_causes_{LFY}_m"]
 REC = {int(k): v for k, v in L["recovery_m"].items()}
-NONCOMP = L["compliance_fy2024"]["noncompliant"]
-N_AGENCIES = L["compliance_fy2024"]["rated"]
-FY25 = YEARS[2025]["amount_m"] * 1e6
+NONCOMP = L[f"compliance_fy{CFY}"]["noncompliant"]
+N_AGENCIES = L[f"compliance_fy{CFY}"]["rated"]
+FYL = YEARS[LFY]["amount_m"] * 1e6
 CUM = L["cumulative_m"] * 1e6
-CUM24 = L["cum_through_2024_m"] * 1e6
+CUM24 = sum(v["amount_m"] for y, v in YEARS.items() if y <= 2024) * 1e6   # GAO's ≈$2.8T covers through FY2024
+# Two program cases describe FY2025 results only (neither program reported in FY2026). Their FY2025 rows are
+# carried unchanged in the FY2026 file; ledger_fy2025.json is the same file's FY2025 slice.
+L25 = json.load(open(os.path.join(HERE, "data", "ledger_fy2025.json")))
+PROGS25 = L25["programs_2025"]
 FIRST_YEAR = min(YEARS)
 RC_FAIL = RC["Failure to Access Data/Information Needed"] * 1e6
 RC_NOEXIST = RC["Data/Information Needed Does Not Exist"] * 1e6
 RC_DOCS = RC["Insufficient Documentation to Determine"] * 1e6
 RC_INAB = RC["Inability to Access the Data/Information"] * 1e6
 RC_TECH = [v for k, v in RC.items() if k.startswith("Technically")][0] * 1e6
-REC25 = REC[2025]
+RECL = REC[LFY]
 OVER10 = sum(1 for p in PROGS if p["rate"] and p["rate"] >= 0.10)
 OVER25 = sum(1 for p in PROGS if p["rate"] and p["rate"] >= 0.25)
 AGENCY_NAMES = {
     "HHS": "Health and Human Services", "Treasury": "Treasury", "USDA": "Agriculture", "SBA": "Small Business Administration",
     "SSA": "Social Security", "DOL": "Labor", "HUD": "Housing and Urban Development", "DOT": "Transportation", "VA": "Veterans Affairs",
-    "DOW": "Defense (War)", "ED": "Education", "OPM": "Personnel Management", "DHS": "Homeland Security", "DOJ": "Justice",
+    "TREASURY": "Treasury", "USAGM": "U.S. Agency for Global Media", "DOW": "Defense (War)", "ED": "Education", "OPM": "Personnel Management", "DHS": "Homeland Security", "DOJ": "Justice",
     "DOE": "Energy", "DOI": "Interior", "DOS": "State", "EPA": "EPA", "GSA": "GSA", "NASA": "NASA", "NSF": "NSF", "RRB": "Railroad Retirement Board",
     "USAID": "USAID", "CNCS": "AmeriCorps", "FCC": "FCC", "EAC": "Election Assistance Commission", "SSS": "Selective Service",
     "DOC": "Commerce", "NRC": "Nuclear Regulatory Commission", "SEC": "SEC", "PBGC": "PBGC", "SI": "Smithsonian",
@@ -68,13 +74,22 @@ def agency(a):
     return AGENCY_NAMES.get(a, a)
 
 
+def _nc_big():
+    """The large non-compliant agencies, by name, straight from the compliance list."""
+    order = ["HHS", "TREASURY", "Treasury", "SSA", "USDA", "DOW", "VA", "HUD", "SBA", "DOL"]
+    names = [agency(a) for a in order if a in NONCOMP]
+    names = [{"Health and Human Services": "Health and Human Services", "Housing and Urban Development": "HUD",
+              "Small Business Administration": "SBA", "Defense (War)": "Defense"}.get(n, n) for n in names]
+    return ", ".join(names[:-1]) + " and " + names[-1]
+
+
 def _bn(m, d=1):
     """$ millions -> '$X.XB'"""
     return f"${m/1000:,.{d}f}B"
 
 
 def _prog(name):
-    for p in PROGS:
+    for p in PROGS25:
         if name in p["program"]:
             return p
     raise KeyError(name)
@@ -83,7 +98,7 @@ def _prog(name):
 SVOG = _prog("Shuttered Venue")
 PBRA = _prog("Project Based Rental Assistance")
 PBRA_PREV_UNKNOWN_M = 45.24  # FY2024 unknown payments for the same program, from the same dataset
-assert max(PROGS, key=lambda p: p["rate"] or 0)["program"] == SVOG["program"], "SVOG must have the highest combined rate"
+assert max(PROGS25, key=lambda p: p["rate"] or 0)["program"] == SVOG["program"], "SVOG must have the highest combined rate in FY2025"
 
 # ------------------------------------------------------------------ September rush (USAspending)
 MON = json.load(open(os.path.join(HERE, "data", "contracts_by_month.json")))
@@ -114,28 +129,28 @@ NEW = [
         "level": "federal", "place": "All reporting federal programs", "tier": "noproof", "type": "soft",
         "fig": f"${RC_FAIL/1e9:,.0f}", "scale": "billion paid wrong",
         "title": "The data to stop it existed. Nobody checked.",
-        "dek": f"Two-thirds of the government's {_bn(FY25/1e6)} in improper payments in fiscal 2025 happened because the agency didn't check information it already had access to — by the government's own count.",
+        "dek": f"{RC_FAIL/FYL*100:.0f}% of the government's {_bn(FYL/1e6)} in improper payments in fiscal {LFY} happened because the agency didn't check information it already had access to — by the government's own count.",
         "sort": RC_FAIL,
         "receipt": [
-            ("Improper and unverifiable payments, FY2025", _bn(FY25/1e6), "pa_data"),
+            (f"Improper and unverifiable payments, FY{LFY}", _bn(FYL/1e6), "pa_data"),
             ("Data existed and was accessible; not checked", _bn(RC_FAIL/1e6), "pa_data"),
             ("Data existed; agency couldn't get it", _bn(RC_INAB/1e6), "pa_data"),
             ("Data needed didn't exist", _bn(RC_NOEXIST/1e6), "pa_data"),
             ("Not enough paperwork to tell either way", _bn(RC_DOCS/1e6), "pa_data"),
             ("Right amount, rules not followed", _bn(RC_TECH/1e6), "pa_data"),
-            ("Agencies out of compliance with the payment-integrity law, FY2024", f"{len(NONCOMP)} of {N_AGENCIES}", "pa_data"),
+            (f"Agencies out of compliance with the payment-integrity law, FY{CFY}", f"{len(NONCOMP)} of {N_AGENCIES}", "pa_data"),
         ],
         "redact": ("Which payments, to whom", "NOT PUBLISHED"),
         "happened": [
             "Every federal program that reports improper payments has to say why they happened, using categories set by the Office of Management and Budget.",
-            f"The biggest category is \"failure to access data.\" OMB defines it as errors made even though the information needed to check the payment \"exists and is accessible\" to the agency. In fiscal 2025 that category alone was {_bn(RC_FAIL/1e6)} — {RC_FAIL/FY25*100:.0f}% of the total.",
+            f"The biggest category is \"failure to access data.\" OMB defines it as errors made even though the information needed to check the payment \"exists and is accessible\" to the agency. In fiscal {LFY} that category alone was {_bn(RC_FAIL/1e6)} — {RC_FAIL/FYL*100:.0f}% of the total.",
         ],
         "missed": [
-            f"{len(NONCOMP)} of the {N_AGENCIES} agencies tracked were out of compliance with the Payment Integrity Information Act in fiscal 2024, including Health and Human Services, Treasury, Social Security, Agriculture, Defense, Veterans Affairs, HUD, SBA and Labor.",
-            f"In fiscal 2025 agencies flagged {_bn(REC25['identified_m'])} in overpayments to claw back and recovered {_bn(REC25['recovered_m'])}.",
+            f"{len(NONCOMP)} of the {N_AGENCIES} agencies rated were out of compliance with the Payment Integrity Information Act in fiscal {CFY}, including " + _nc_big() + ".",
+            f"In fiscal {LFY} agencies flagged {_bn(RECL['identified_m'])} in overpayments to claw back and recovered {_bn(RECL['recovered_m'])}.",
         ],
-        "sure": "Root causes are reported by each agency to OMB. FraudBad summed them from the official FY2025 dataset; the total matches the $186 billion GAO reports. These describe errors, not intent.",
-        "sources": ["pa_data", "omb_m2119", "gao_ip"],
+        "sure": f"Root causes are reported by each agency to OMB. FraudBad summed them from the official FY{LFY} dataset. These describe errors, not intent.",
+        "sources": ["pa_data", "omb_m2119"],
     },
     {
         "slug": "september-spending-rush",
@@ -177,7 +192,7 @@ NEW = [
             ("Improper", _bn(SVOG["improper_m"], 2), "pa_data"),
             ("Can't tell either way (no documentation)", _bn(SVOG["unknown_m"], 2), "pa_data"),
             ("Wrong or unverifiable", _pct(SVOG["rate"]), "pa_data"),
-            ("Rank among 64 programs reporting", "#1 by error rate", "pa_data"),
+            ("Rank among 64 programs reporting, FY2025", "#1 by error rate", "pa_data"),
         ],
         "redact": ("Grantees paid improperly", "NOT PUBLISHED"),
         "happened": [
@@ -186,9 +201,9 @@ NEW = [
         ],
         "missed": [
             "The money went out during the pandemic. The error rate was measured years later, after it was spent.",
-            "SBA was one of the agencies out of compliance with the federal payment-integrity law in fiscal 2024.",
+            "SBA was one of the agencies out of compliance with the federal payment-integrity law in fiscal 2024 and again in fiscal 2025.",
         ],
-        "sure": "SBA's own estimate, reported to OMB in the official FY2025 dataset. Improper payments include errors and missing paperwork, not only fraud.",
+        "sure": "SBA's own estimate for fiscal 2025, reported to OMB in the official dataset. Improper payments include errors and missing paperwork, not only fraud.",
         "sources": ["pa_data", "pa_site", "gao_ip"],
     },
     {
@@ -211,9 +226,9 @@ NEW = [
             f"In its fiscal 2025 report HUD put {_bn(PBRA['unknown_m'],2)} in the \"unknown\" column: payments it couldn't prove right or wrong because the documentation wasn't there. In fiscal 2024 the same column held $45 million.",
         ],
         "missed": [
-            "HUD was one of the agencies out of compliance with the federal payment-integrity law in fiscal 2024.",
+            "HUD was one of the agencies out of compliance with the federal payment-integrity law in fiscal 2024 and again in fiscal 2025.",
         ],
-        "sure": "HUD's own figures in the official FY2025 dataset. \"Unknown\" means insufficient documentation, not proven fraud. The jump from fiscal 2024 may partly reflect a change in how HUD tested payments; the dataset doesn't say.",
+        "sure": "HUD's own fiscal 2025 figures in the official dataset. \"Unknown\" means insufficient documentation, not proven fraud. The jump from fiscal 2024 may partly reflect a change in how HUD tested payments; the dataset doesn't say.",
         "sources": ["pa_data", "pa_site"],
     },
     {
@@ -469,24 +484,24 @@ for c in CASES:
         c["fig"] = f"${CUM/1e12:.2f}".rstrip("0")
         c["scale"] = "trillion since 2004"
         c["sort"] = CUM
-        c["dek"] = f"Federal agencies have reported ${CUM/1e12:.2f} trillion in improper and unverifiable payments since fiscal {FIRST_YEAR}, by our count of the government's own dataset. Fiscal 2025 alone added {_bn(FY25/1e6)}."
+        c["dek"] = f"Federal agencies have reported ${CUM/1e12:.2f} trillion in improper and unverifiable payments since fiscal {FIRST_YEAR}, by our count of the government's own dataset. Fiscal {LFY} alone added {_bn(FYL/1e6)}."
         c["receipt"] = [
-            (f"Improper and unverifiable payments, FY{FIRST_YEAR}–FY2025", f"${CUM/1e12:.2f} trillion", "pa_data"),
+            (f"Improper and unverifiable payments, FY{FIRST_YEAR}–FY{LFY}", f"${CUM/1e12:.2f} trillion", "pa_data"),
             (f"Of that, FY{FIRST_YEAR}–FY2024 (GAO: ≈$2.8T)", f"${CUM24/1e12:.2f} trillion", "pa_data"),
-            ("FY2025 alone", _bn(FY25/1e6), "pa_data"),
-            ("Programs with error rates over 10%, FY2025", str(OVER10), "pa_data"),
-            ("Overpayments flagged for recovery, FY2025", _bn(REC25["identified_m"]), "pa_data"),
-            ("Actually recovered, FY2025", _bn(REC25["recovered_m"]), "pa_data"),
+            (f"FY{LFY} alone", _bn(FYL/1e6), "pa_data"),
+            (f"Programs with error rates over 10%, FY{LFY}", str(OVER10), "pa_data"),
+            (f"Overpayments flagged for recovery, FY{LFY}", _bn(RECL["identified_m"]), "pa_data"),
+            (f"Actually recovered, FY{LFY}", _bn(RECL["recovered_m"]), "pa_data"),
             ("TANF's error rate", "Never reported", "gao_ip_cum"),
         ]
         c["redact"] = ("Programs not measured at all", "NOT COUNTED")
         c["happened"] = [
             "Since the early 2000s, agencies have had to estimate how much they pay out wrongly or without the records to prove it. The government publishes every program's numbers in one dataset on PaymentAccuracy.gov.",
-            f"We added them up. From fiscal {FIRST_YEAR} through 2025 the total is ${CUM/1e12:.2f} trillion. Through 2024 it's ${CUM24/1e12:.2f} trillion, matching GAO's published figure of about $2.8 trillion.",
+            f"We added them up. From fiscal {FIRST_YEAR} through {LFY} the total is ${CUM/1e12:.2f} trillion. Through 2024 it's ${CUM24/1e12:.2f} trillion, matching GAO's published figure of about $2.8 trillion.",
         ]
         c["missed"] = [
             "The total only counts programs that report. Temporary Assistance for Needy Families has never been included; HHS says it lacks the authority to get the data.",
-            f"In fiscal 2025, agencies flagged {_bn(REC25['identified_m'])} in overpayments to claw back and recovered {_bn(REC25['recovered_m'])}.",
+            f"In fiscal {LFY}, agencies flagged {_bn(RECL['identified_m'])} in overpayments to claw back and recovered {_bn(RECL['recovered_m'])}.",
         ]
         c["sure"] = "These are the government's own estimates; the totals are FraudBad's sums of the official dataset. Improper payments include errors and missing paperwork as well as fraud."
         c["sources"] = ["pa_data", "gao_ip_cum", "gao_ip"]

@@ -304,8 +304,8 @@ def new_strip():
     when = _dt.date.fromisoformat(newest).strftime("%b %-d, %Y")
     links = "".join(f'<a href="{h}">{t} →</a>' for h, t in (
         ("/hard-fraud", "Hard fraud cases"), ("/ledger", "Every program's error rate"),
-        ("/agencies", "All 27 agencies"), ("/programs", "All 112 programs"),
-        ("/years", "FY2004–FY2025 timeline"), ("/states", "Every state, ranked"),
+        ("/agencies", "All 27 agencies"), ("/programs", "All 114 programs"),
+        ("/years", "FY2004–FY2026 timeline"), ("/states", "Every state, ranked"),
         ("/contracts", "The 100 biggest contracts"), ("/answers/", "Straight answers"),
     ))
     return f"""<section class="sec new-strip" aria-labelledby="new-h"><div class="wrap">
@@ -412,7 +412,7 @@ CASE_TITLE_OVERRIDES = {
 }
 CASE_DESC_OVERRIDES = {
     "medicare-generic-drug-prices": "An Annals of Internal Medicine study estimated Medicare could have saved $3.6 billion in one year by paying Mark Cuban Cost Plus Drug Company prices.",
-    "data-existed-nobody-checked": f"Two-thirds of the government's ${M.FY25/1e9:,.1f}B in FY2025 improper payments went out because agencies failed to check data they already had access to.",
+    "data-existed-nobody-checked": f"{M.RC_FAIL/M.FYL*100:.0f}% of the government's ${M.FYL/1e9:,.1f}B in FY{M.LFY} improper payments went out because agencies failed to check data they already had access to.",
     "shuttered-venue-grants": "SBA's Shuttered Venue Operators Grants had $14.6B in outlays; in FY2025, SBA reported $5.83B improper and $4.24B unproven — a 68.9% combined error rate.",
 }
 
@@ -655,7 +655,7 @@ def build_ledger():
             d = (r - pr) * 100
             chg = f'<span class="{"up" if d > 0.05 else ("dn" if d < -0.05 else "")}">{pr*100:.1f}%</span>'
         else:
-            chg = '<span class="na" title="Not reported under this name in FY2024">—</span>'
+            chg = f'<span class="na" title="Not reported under this name in FY{M.LFY-1}">—</span>'
         _k = (p["agency"], " ".join(p["program"].split()))
         _pn = f'<a href="{PROGRAM_LINKS[_k]}">{e(p["program"])}</a>' if _k in PROGRAM_LINKS else e(p["program"])
         import pages_more as _pm
@@ -665,18 +665,18 @@ def build_ledger():
     nc = ", ".join(M.agency(a) for a in M.NONCOMP)
     dnr_html = "".join(f'<li><b>{e(p["name"])}</b><span>{e(p["agency"])}</span></li>' for p in dnr)
     tiles = [
-        (f"${M.CUM/1e12:.2f}T", f"paid wrong or without proof, FY{M.FIRST_YEAR}–FY2025", "pa_data", "#years"),
-        (f"${M.FY25/1e9:,.1f}B", "in fiscal 2025 alone, across 64 programs", "pa_data", "#programs"),
+        (f"${M.CUM/1e12:.2f}T", f"paid wrong or without proof, FY{M.FIRST_YEAR}–FY{M.LFY}", "pa_data", "#years"),
+        (f"${M.FYL/1e9:,.1f}B", f"in fiscal {M.LFY} alone, across {len(M.PROGS)} programs", "pa_data", "#programs"),
         (f"${M.RC_FAIL/1e9:,.1f}B", "of it paid when the data to catch it already existed", "pa_data", "#why"),
         (f"{M.OVER10}", "programs got more than 1 in 10 dollars wrong", "pa_data", "#programs"),
-        (f"${M.REC25['recovered_m']/1000:,.1f}B", f"recovered, of ${M.REC25['identified_m']/1000:,.1f}B flagged to claw back", "pa_data", "#recovery"),
-        (f"{len(M.NONCOMP)} of {M.N_AGENCIES}", "agencies out of compliance with the payment-integrity law (FY2024)", "pa_data", "#law"),
+        (f"${M.RECL['recovered_m']/1000:,.1f}B", f"recovered, of ${M.RECL['identified_m']/1000:,.1f}B flagged to claw back", "pa_data", "#recovery"),
+        (f"{len(M.NONCOMP)} of {M.N_AGENCIES}", f"agencies out of compliance with the payment-integrity law (FY{M.CFY})", "pa_data", "#law"),
     ]
     big = "".join(f'<a class="big" href="{h}"><b>{e(n)}</b><span>{e(t)}</span><i class="src">{e(S[sid][1].split(";")[0])}</i></a>' for n, t, sid, h in tiles)
     title = [f"The ledger: every federal program's error rate, and ${M.CUM/1e12:.2f} trillion since {M.FIRST_YEAR} | FraudBad", f"Improper payments since {M.FIRST_YEAR}: ${M.CUM/1e12:.2f} trillion, by program | FraudBad"]
-    desc = f"Official OMB improper payment ledger: ${M.FY25/1e9:,.1f}B paid wrong or unproven in FY2025, ${M.CUM/1e12:.2f}T since FY{M.FIRST_YEAR}, ranked across 64 federal programs."
+    desc = f"Official OMB improper payment ledger: ${M.FYL/1e9:,.1f}B paid wrong or unproven in FY{M.LFY}, ${M.CUM/1e12:.2f}T since FY{M.FIRST_YEAR}, ranked across {len(M.PROGS)} federal programs."
     ld = [ORG_LD,
-          {"@context": "https://schema.org", "@type": "Dataset", "name": "Federal improper payments by program, FY2004–FY2025",
+          {"@context": "https://schema.org", "@type": "Dataset", "name": f"Federal improper payments by program, FY{M.FIRST_YEAR}–FY{M.LFY}",
            "description": desc, "url": SITE + "/ledger", "creator": {"@type": "Organization", "name": "Office of Management and Budget"},
            "isBasedOn": S["pa_data"][3], "dateModified": UPDATED, "license": "https://www.usa.gov/government-works"},
           breadcrumb_ld(("Home", "/"), ("The ledger", "/ledger"))]
@@ -686,39 +686,39 @@ def build_ledger():
 <p class="kicker" style="color:#ff4438">The government's own receipt</p>
 <h1>The ledger</h1>
 <p class="lede">Every year, federal agencies have to measure how much they paid in the wrong amount, to the wrong person, or without the paperwork to prove it was right. They report it to the White House budget office, which publishes one spreadsheet. We read every row. Here it is.</p>
-<p class="new-links" style="margin-top:18px"><a href="/agencies" style="color:#fff">All 27 federal agencies →</a><a href="/programs" style="color:#fff">All 112 program histories →</a><a href="/years" style="color:#fff">FY2004–FY2025 archive →</a><a href="/data" style="color:#fff">Download CSV/JSON →</a></p>
+<p class="new-links" style="margin-top:18px"><a href="/agencies" style="color:#fff">All 27 federal agencies →</a><a href="/programs" style="color:#fff">All 114 program histories →</a><a href="/years" style="color:#fff">FY{M.FIRST_YEAR}–FY{M.LFY} archive →</a><a href="/data" style="color:#fff">Download CSV/JSON →</a></p>
 </div></section>
 <section class="sec"><div class="wrap"><div class="big-grid">{big}</div></div></section>
 <section class="sec" id="years" style="background:#fff;border-top:1px solid var(--rule)"><div class="wrap">
 <div class="sec-head"><div><p class="kicker" style="color:var(--red)">{len(yrs)} years</p><h2>Paid wrong, year by year</h2></div>
-<p>Improper and unverifiable payments reported each fiscal year, all programs combined. The total through 2024 — ${M.CUM24/1e12:.2f} trillion — matches the roughly $2.8 trillion GAO reports. Fiscal 2025 takes it to ${M.CUM/1e12:.2f} trillion.</p></div>
+<p>Improper and unverifiable payments reported each fiscal year, all programs combined. The total through 2024 — ${M.CUM24/1e12:.2f} trillion — matches the roughly $2.8 trillion GAO reports. Fiscal 2025 and {M.LFY} take it to ${M.CUM/1e12:.2f} trillion.</p></div>
 <div class="yrs" role="img" aria-label="Bar chart of improper payments by fiscal year, from ${M.YEARS[yrs[0]]['amount_m']/1000:,.0f} billion in {yrs[0]} to a peak of ${M.YEARS[peak]['amount_m']/1000:,.0f} billion in {peak} and ${M.YEARS[yrs[-1]]['amount_m']/1000:,.0f} billion in {yrs[-1]}">{bars}</div>
 <div class="yrs-x" aria-hidden="true">{xl}</div>
-<p class="src" style="margin-top:14px">Source: <a href="{e(S['pa_data'][3])}" rel="noopener">PaymentAccuracy.gov FY2025 dataset</a>, "All Program Results," column "Improper Payment and Unknown Payment Amount," summed by fiscal year. Programs reporting each year range from {min(M.YEARS[y]['programs'] for y in yrs)} to {max(M.YEARS[y]['programs'] for y in yrs)}.</p>
+<p class="src" style="margin-top:14px">Source: <a href="{e(S['pa_data'][3])}" rel="noopener">PaymentAccuracy.gov FY{M.LFY} dataset</a>, "All Program Results," column "Improper Payment and Unknown Payment Amount," summed by fiscal year. Programs reporting each year range from {min(M.YEARS[y]['programs'] for y in yrs)} to {max(M.YEARS[y]['programs'] for y in yrs)}.</p>
 {__import__("pages_more").embed_code(__import__("sys").modules[__name__], "ledger", "Federal improper payments by year", 420)}
 </div></section>
 <section class="sec" id="why"><div class="wrap">
-<div class="sec-head"><div><p class="kicker" style="color:var(--red)">Root causes, FY2025</p><h2>Why it happened</h2></div>
-<p>Each program has to say why its payments went wrong, using categories the White House budget office defines. Two-thirds of the money went out wrong even though the information to stop it existed and the agency could get to it.</p></div>
+<div class="sec-head"><div><p class="kicker" style="color:var(--red)">Root causes, FY{M.LFY}</p><h2>Why it happened</h2></div>
+<p>Each program has to say why its payments went wrong, using categories the White House budget office defines. {M.RC_FAIL/sum(v for _, v in rc)*100:.0f}% of the money went out wrong even though the information to stop it existed and the agency could get to it.</p></div>
 <div class="bars-chart wide">{rc_html}</div>
-<p class="src" style="margin-top:14px">Category definitions: <a href="{e(S['omb_m2119'][3])}" rel="noopener">OMB M-21-19, Table 3</a>. Amounts: FY2025 dataset, "Improper Payment Root Causes," summed by FraudBad (total ${sum(v for _, v in rc)/1e9:,.1f}B).</p>
+<p class="src" style="margin-top:14px">Category definitions: <a href="{e(S['omb_m2119'][3])}" rel="noopener">OMB M-21-19, Table 3</a>. Amounts: FY{M.LFY} dataset, "Improper Payment Root Causes," summed by FraudBad (total ${sum(v for _, v in rc)/1e9:,.1f}B).</p>
 </div></section>
 <section class="sec" id="programs" style="background:var(--paper-2)"><div class="wrap">
-<div class="sec-head"><div><p class="kicker" style="color:var(--red)">{len(M.PROGS)} programs</p><h2>Every program that reported, fiscal 2025</h2></div>
+<div class="sec-head"><div><p class="kicker" style="color:var(--red)">{len(M.PROGS)} programs</p><h2>Every program that reported, fiscal {M.LFY}</h2></div>
 <p>Ranked by dollars paid wrong or without proof. "Rate" is the share of the program's payments. The last column is the same program's rate a year earlier.</p></div>
-<div class="tbl-wrap"><table class="tbl ledger"><thead><tr><th>#</th><th>Program</th><th>Paid out</th><th>Wrong or unproven</th><th>Rate</th><th>FY2024</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>
-<p class="src" style="margin-top:14px">Source: <a href="{e(S['pa_data'][3])}" rel="noopener">FY2025 dataset</a>, "All Program Results," fiscal year 2025 rows. Includes improper payments and "unknown" payments the agency couldn't verify. Not all of it is fraud; each agency's own report explains its number.</p>
+<div class="tbl-wrap"><table class="tbl ledger"><thead><tr><th>#</th><th>Program</th><th>Paid out</th><th>Wrong or unproven</th><th>Rate</th><th>FY{M.LFY-1}</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>
+<p class="src" style="margin-top:14px">Source: <a href="{e(S['pa_data'][3])}" rel="noopener">FY{M.LFY} dataset</a>, "All Program Results," fiscal year {M.LFY} rows. Includes improper payments and "unknown" payments the agency couldn't verify. Not all of it is fraud; each agency's own report explains its number.</p>
 </div></section>
 <section class="sec" id="recovery"><div class="wrap">
 <div class="sec-head"><div><p class="kicker" style="color:var(--red)">Clawbacks</p><h2>How much comes back</h2></div>
 <p>Overpayments agencies flagged to recover each year (full bar), and what they actually recovered (red). Recoveries in a year can include money flagged in earlier years.</p></div>
 <div class="rec">{rec_html}</div>
-<p class="src" style="margin-top:14px">Source: FY2025 dataset, "Rate and Amt of Recovery," summed across agencies by FraudBad.</p>
+<p class="src" style="margin-top:14px">Source: FY{M.LFY} dataset, "Rate and Amt of Recovery," summed across agencies by FraudBad.</p>
 </div></section>
 <section class="sec" id="law" style="background:var(--ink);color:#e8ebf2"><div class="wrap ledger-dark">
 <div><p class="kicker" style="color:#ff4438">The law</p><h2 style="color:#fff">{len(M.NONCOMP)} of {M.N_AGENCIES} agencies broke it</h2>
-<p>The Payment Integrity Information Act of 2019 requires agencies to measure improper payments, publish them and cut them. Inspectors general check every year. For fiscal 2024, these agencies were rated non-compliant: {e(nc)}.</p>
-<p class="src">Source: FY2025 dataset, "Compliance Trend Table," fiscal 2024 column. Fiscal 2025 ratings come out in 2026's dataset.</p></div>
+<p>The Payment Integrity Information Act of 2019 requires agencies to measure improper payments, publish them and cut them. Inspectors general check every year. For fiscal {M.CFY}, these agencies were rated non-compliant: {e(nc)}.</p>
+<p class="src">Source: FY{M.LFY} dataset, "Compliance Trend Table," fiscal {M.CFY} column. Fiscal {M.LFY} ratings come out in next year's dataset.</p></div>
 <div><p class="kicker" style="color:#ff4438">Not in the total</p><h2 style="color:#fff">Programs that didn't report</h2>
 <ul class="dnr">{dnr_html}</ul>
 <p class="src">Listed as "Did not report" for FY2025 on <a href="{e(S['pa_site'][3])}" rel="noopener" style="color:#fff">PaymentAccuracy.gov</a>. Their errors aren't in any number above.</p></div>

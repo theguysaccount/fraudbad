@@ -14,6 +14,12 @@ def norm(s):
     return " ".join(str(s).split())
 
 
+def ag(s):
+    """The FY2026 file spells Treasury both "Treasury" and "TREASURY"; treat them as one agency."""
+    s = str(s).strip()
+    return "Treasury" if s.upper() == "TREASURY" else s
+
+
 def build(fy, pulled):
     path = os.path.join(HERE, "data", "pa", f"FY{fy}_Dataset.xlsx")
     wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
@@ -31,13 +37,13 @@ def build(fy, pulled):
         y["amount_m"] += d["Improper Payment and Unknown Payment Amount ($M)"] or 0
         y["outlays_m"] += d["Outlays Amount ($M)"] or 0
         y["programs"] += 1
-    prev = {(d["Agency"].strip(), norm(d["Program Name"])): d["Improper Payment and Unknown Payment Rate"]
+    prev = {(ag(d["Agency"]), norm(d["Program Name"])): d["Improper Payment and Unknown Payment Rate"]
             for d in R if int(d["Fiscal Year"]) == fy - 1}
     progs = []
     for d in R:
         if int(d["Fiscal Year"]) != fy:
             continue
-        a, p = d["Agency"].strip(), norm(d["Program Name"])
+        a, p = ag(d["Agency"]), norm(d["Program Name"])
         progs.append({"agency": a, "program": p, "outlays_m": d["Outlays Amount ($M)"], "improper_m": d["Improper Payment Amount ($M)"],
                       "unknown_m": d["Unknown Payment Amount ($M)"], "total_m": d["Improper Payment and Unknown Payment Amount ($M)"] or 0,
                       "rate": d["Improper Payment and Unknown Payment Rate"], "over_m": d["Total Overpayments Amount ($M)"],
@@ -70,16 +76,18 @@ def build(fy, pulled):
     col = max(i for i, h in enumerate(CH) if isinstance(h, int) and any(
         r and len(r) > i and r[i] in ("Compliant", "Non-compliant", "Non-Compliant") for r in ct[hi + 1:]))
     cyear = CH[col]
-    agencies, rated, nonc = 0, 0, []
+    seen, rated_set, nonc = set(), set(), []
     for r in ct[hi + 1:]:
         if not r or not r[0] or "%" in str(r[0]):
             continue
-        agencies += 1
+        a = ag(r[0])
+        seen.add(a)
         v = r[col] if len(r) > col else None
-        if v in ("Compliant", "Non-compliant", "Non-Compliant"):
-            rated += 1
+        if v in ("Compliant", "Non-compliant", "Non-Compliant") and a not in rated_set:
+            rated_set.add(a)
             if v.lower() == "non-compliant":
-                nonc.append(str(r[0]).strip())
+                nonc.append(a)
+    agencies, rated = len(seen), len(rated_set)
     yrs = {str(k): {"amount_m": round(v["amount_m"], 2), "outlays_m": round(v["outlays_m"], 2), "programs": v["programs"]} for k, v in sorted(years.items())}
     return {
         "source": f"https://paymentaccuracy.gov/assets/files/FY{fy}_Dataset.xlsx",

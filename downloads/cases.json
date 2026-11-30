@@ -764,37 +764,37 @@
    "level": "federal",
    "place": "All reporting federal programs",
    "evidence": "Paid without proof",
-   "figure": "$2.98 trillion since 2004",
+   "figure": "$3.18 trillion since 2004",
    "receipt": [
     {
-     "line": "Improper and unverifiable payments, FY2004–FY2025",
-     "value": "$2.98 trillion",
-     "source": "https://paymentaccuracy.gov/assets/files/FY2025_Dataset.xlsx"
+     "line": "Improper and unverifiable payments, FY2004–FY2026",
+     "value": "$3.18 trillion",
+     "source": "https://paymentaccuracy.gov/assets/files/FY2026_Dataset.xlsx"
     },
     {
      "line": "Of that, FY2004–FY2024 (GAO: ≈$2.8T)",
      "value": "$2.80 trillion",
-     "source": "https://paymentaccuracy.gov/assets/files/FY2025_Dataset.xlsx"
+     "source": "https://paymentaccuracy.gov/assets/files/FY2026_Dataset.xlsx"
     },
     {
-     "line": "FY2025 alone",
-     "value": "$185.8B",
-     "source": "https://paymentaccuracy.gov/assets/files/FY2025_Dataset.xlsx"
+     "line": "FY2026 alone",
+     "value": "$197.5B",
+     "source": "https://paymentaccuracy.gov/assets/files/FY2026_Dataset.xlsx"
     },
     {
-     "line": "Programs with error rates over 10%, FY2025",
-     "value": "19",
-     "source": "https://paymentaccuracy.gov/assets/files/FY2025_Dataset.xlsx"
+     "line": "Programs with error rates over 10%, FY2026",
+     "value": "14",
+     "source": "https://paymentaccuracy.gov/assets/files/FY2026_Dataset.xlsx"
     },
     {
-     "line": "Overpayments flagged for recovery, FY2025",
-     "value": "$38.8B",
-     "source": "https://paymentaccuracy.gov/assets/files/FY2025_Dataset.xlsx"
+     "line": "Overpayments flagged for recovery, FY2026",
+     "value": "$44.5B",
+     "source": "https://paymentaccuracy.gov/assets/files/FY2026_Dataset.xlsx"
     },
     {
-     "line": "Actually recovered, FY2025",
-     "value": "$23.9B",
-     "source": "https://paymentaccuracy.gov/assets/files/FY2025_Dataset.xlsx"
+     "line": "Actually recovered, FY2026",
+     "value": "$29.1B",
+     "source": "https://paymentaccuracy.gov/assets/files/FY2026_Dataset.xlsx"
     },
     {
      "line": "TANF's error rate",
@@ -804,10 +804,10 @@
    ],
    "sources": [
     {
-     "title": "FY2025 improper payments dataset: every program's results, root causes, recoveries and compliance (FY2004–FY2025)",
+     "title": "FY2026 improper payments dataset: every program's results, root causes, recoveries and compliance (FY2004–FY2026)",
      "publisher": "PaymentAccuracy.gov (OMB and CFO Council); totals summed by FraudBad",
-     "date": "Nov 9, 2026",
-     "url": "https://paymentaccuracy.gov/assets/files/FY2025_Dataset.xlsx"
+     "date": "Nov 30, 2026",
+     "url": "https://paymentaccuracy.gov/assets/files/FY2026_Dataset.xlsx"
     },
     {
      "title": "GAO-25-108172: improper payments — about $2.8 trillion estimated since fiscal year 2003",
@@ -1182,62 +1182,56 @@
    "level": "federal",
    "place": "All reporting federal programs",
    "evidence": "Paid without proof",
-   "figure": "$123 billion paid wrong",
+   "figure": "$138 billion paid wrong",
    "receipt": [
     {
-     "line": "Improper and unverifiable payments, FY2025",
-     "value": "$185.8B",
-     "source": "https://paymentaccuracy.gov/assets/files/FY2025_Dataset.xlsx"
+     "line": "Improper and unverifiable payments, FY2026",
+     "value": "$197.5B",
+     "source": "https://paymentaccuracy.gov/assets/files/FY2026_Dataset.xlsx"
     },
     {
      "line": "Data existed and was accessible; not checked",
-     "value": "$123.0B",
-     "source": "https://paymentaccuracy.gov/assets/files/FY2025_Dataset.xlsx"
+     "value": "$138.3B",
+     "source": "https://paymentaccuracy.gov/assets/files/FY2026_Dataset.xlsx"
     },
     {
      "line": "Data existed; agency couldn't get it",
-     "value": "$13.6B",
-     "source": "https://paymentaccuracy.gov/assets/files/FY2025_Dataset.xlsx"
+     "value": "$16.4B",
+     "source": "https://paymentaccuracy.gov/assets/files/FY2026_Dataset.xlsx"
     },
     {
      "line": "Data needed didn't exist",
-     "value": "$26.5B",
-     "source": "https://paymentaccuracy.gov/assets/files/FY2025_Dataset.xlsx"
+     "value": "$28.9B",
+     "source": "https://paymentaccuracy.gov/assets/files/FY2026_Dataset.xlsx"
     },
     {
      "line": "Not enough paperwork to tell either way",
-     "value": "$14.3B",
-     "source": "https://paymentaccuracy.gov/assets/files/FY2025_Dataset.xlsx"
+     "value": "$6.1B",
+     "source": "https://paymentaccuracy.gov/assets/files/FY2026_Dataset.xlsx"
     },
     {
      "line": "Right amount, rules not followed",
-     "value": "$8.4B",
-     "source": "https://paymentaccuracy.gov/assets/files/FY2025_Dataset.xlsx"
+     "value": "$7.0B",
+     "source": "https://paymentaccuracy.gov/assets/files/FY2026_Dataset.xlsx"
     },
     {
-     "line": "Agencies out of compliance with the payment-integrity law, FY2024",
-     "value": "15 of 63",
-     "source": "https://paymentaccuracy.gov/assets/files/FY2025_Dataset.xlsx"
+     "line": "Agencies out of compliance with the payment-integrity law, FY2025",
+     "value": "13 of 58",
+     "source": "https://paymentaccuracy.gov/assets/files/FY2026_Dataset.xlsx"
     }
    ],
    "sources": [
     {
-     "title": "FY2025 improper payments dataset: every program's results, root causes, recoveries and compliance (FY2004–FY2025)",
+     "title": "FY2026 improper payments dataset: every program's results, root causes, recoveries and compliance (FY2004–FY2026)",
      "publisher": "PaymentAccuracy.gov (OMB and CFO Council); totals summed by FraudBad",
-     "date": "Nov 9, 2026",
-     "url": "https://paymentaccuracy.gov/assets/files/FY2025_Dataset.xlsx"
+     "date": "Nov 30, 2026",
+     "url": "https://paymentaccuracy.gov/assets/files/FY2026_Dataset.xlsx"
     },
     {
      "title": "M-21-19: Appendix C to Circular A-123, Requirements for Payment Integrity Improvement (root-cause definitions, Table 3)",
      "publisher": "Office of Management and Budget",
      "date": "Mar 5, 2021",
      "url": "https://www.whitehouse.gov/wp-content/uploads/2021/03/M-21-19.pdf"
-    },
-    {
-     "title": "GAO reports improper payments rose to an estimated $186 billion in fiscal year 2025",
-     "publisher": "U.S. Government Accountability Office",
-     "date": "Apr 27, 2026",
-     "url": "https://www.gao.gov/press-release/gao-reports-improper-payments-rose-estimated-186-billion-across-federal-government-fiscal-year-2025"
     }
    ]
   },
@@ -1734,35 +1728,35 @@
     {
      "line": "Payments reviewed",
      "value": "$14.6B",
-     "source": "https://paymentaccuracy.gov/assets/files/FY2025_Dataset.xlsx"
+     "source": "https://paymentaccuracy.gov/assets/files/FY2026_Dataset.xlsx"
     },
     {
      "line": "Improper",
      "value": "$5.83B",
-     "source": "https://paymentaccuracy.gov/assets/files/FY2025_Dataset.xlsx"
+     "source": "https://paymentaccuracy.gov/assets/files/FY2026_Dataset.xlsx"
     },
     {
      "line": "Can't tell either way (no documentation)",
      "value": "$4.24B",
-     "source": "https://paymentaccuracy.gov/assets/files/FY2025_Dataset.xlsx"
+     "source": "https://paymentaccuracy.gov/assets/files/FY2026_Dataset.xlsx"
     },
     {
      "line": "Wrong or unverifiable",
      "value": "68.9%",
-     "source": "https://paymentaccuracy.gov/assets/files/FY2025_Dataset.xlsx"
+     "source": "https://paymentaccuracy.gov/assets/files/FY2026_Dataset.xlsx"
     },
     {
-     "line": "Rank among 64 programs reporting",
+     "line": "Rank among 64 programs reporting, FY2025",
      "value": "#1 by error rate",
-     "source": "https://paymentaccuracy.gov/assets/files/FY2025_Dataset.xlsx"
+     "source": "https://paymentaccuracy.gov/assets/files/FY2026_Dataset.xlsx"
     }
    ],
    "sources": [
     {
-     "title": "FY2025 improper payments dataset: every program's results, root causes, recoveries and compliance (FY2004–FY2025)",
+     "title": "FY2026 improper payments dataset: every program's results, root causes, recoveries and compliance (FY2004–FY2026)",
      "publisher": "PaymentAccuracy.gov (OMB and CFO Council); totals summed by FraudBad",
-     "date": "Nov 9, 2026",
-     "url": "https://paymentaccuracy.gov/assets/files/FY2025_Dataset.xlsx"
+     "date": "Nov 30, 2026",
+     "url": "https://paymentaccuracy.gov/assets/files/FY2026_Dataset.xlsx"
     },
     {
      "title": "Agencies & programs: improper payment rates, FY2025",
@@ -1939,35 +1933,35 @@
     {
      "line": "Program payments reviewed, FY2025",
      "value": "$16.46B",
-     "source": "https://paymentaccuracy.gov/assets/files/FY2025_Dataset.xlsx"
+     "source": "https://paymentaccuracy.gov/assets/files/FY2026_Dataset.xlsx"
     },
     {
      "line": "Payments HUD can't verify",
      "value": "$4.35B",
-     "source": "https://paymentaccuracy.gov/assets/files/FY2025_Dataset.xlsx"
+     "source": "https://paymentaccuracy.gov/assets/files/FY2026_Dataset.xlsx"
     },
     {
      "line": "Share of the program",
      "value": "26.4%",
-     "source": "https://paymentaccuracy.gov/assets/files/FY2025_Dataset.xlsx"
+     "source": "https://paymentaccuracy.gov/assets/files/FY2026_Dataset.xlsx"
     },
     {
      "line": "Same measure, FY2024",
      "value": "$45M (0.3%)",
-     "source": "https://paymentaccuracy.gov/assets/files/FY2025_Dataset.xlsx"
+     "source": "https://paymentaccuracy.gov/assets/files/FY2026_Dataset.xlsx"
     },
     {
      "line": "Improper payments it confirmed",
      "value": "$0",
-     "source": "https://paymentaccuracy.gov/assets/files/FY2025_Dataset.xlsx"
+     "source": "https://paymentaccuracy.gov/assets/files/FY2026_Dataset.xlsx"
     }
    ],
    "sources": [
     {
-     "title": "FY2025 improper payments dataset: every program's results, root causes, recoveries and compliance (FY2004–FY2025)",
+     "title": "FY2026 improper payments dataset: every program's results, root causes, recoveries and compliance (FY2004–FY2026)",
      "publisher": "PaymentAccuracy.gov (OMB and CFO Council); totals summed by FraudBad",
-     "date": "Nov 9, 2026",
-     "url": "https://paymentaccuracy.gov/assets/files/FY2025_Dataset.xlsx"
+     "date": "Nov 30, 2026",
+     "url": "https://paymentaccuracy.gov/assets/files/FY2026_Dataset.xlsx"
     },
     {
      "title": "Agencies & programs: improper payment rates, FY2025",

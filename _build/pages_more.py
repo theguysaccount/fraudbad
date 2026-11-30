@@ -2,7 +2,7 @@
 """Phase 1 and Phase 3 pages: about, corrections, open data, embeds, feed, and one page for every
 program, agency and fiscal year in the government's own improper-payment file.
 
-Every number here is read from data/pa/FY2025_Dataset.xlsx (PaymentAccuracy.gov) or from the case files.
+Every number here is read from data/pa/FY2026_Dataset.xlsx (PaymentAccuracy.gov) or from the case files.
 Sums and ranks are ours and are labelled that way on the page."""
 import collections, csv, io, json, os, re, zipfile
 import xml.etree.ElementTree as ET
@@ -12,7 +12,19 @@ except ImportError:
     openpyxl = None
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-XLSX = os.path.join(HERE, "data", "pa", "FY2025_Dataset.xlsx")
+XLSX = os.path.join(HERE, "data", "pa", "FY2026_Dataset.xlsx")
+# The FY2026 dataset renamed these programs (same rows, same history). Keep their published addresses.
+KEEP_SLUG = {
+    "dot-fta-capital-investment-grants-section-5309": "dot-federal-transit-administration-capital-investment-grants",
+    "dot-fta-public-transportation-emergency-relief-program": "dot-federal-transit-administration-emergency-relief-program",
+    "dow-travel-pay": "dow-travel-pay-u-s-army-corps-of-engineers-usace",
+    "dow-usace-commercial-pay": "dow-commercial-pay-u-s-army-corps-of-engineers-usace",
+    "epa-hurricane-sandy-fund": "epa-hurricane-sandy-fund-sandy",
+    "hhs-child-care-and-development-fund-ccdf": "hhs-child-care-and-development-fund",
+    "usda-rural-rental-assistance-payments": "usda-rural-housing-service-rhs-multi-family-housing-rental-assistance",
+    "va-champva": "va-civilian-health-and-medical-program-of-the-va-champva",
+    "va-post-9-11-veterans-educational-assistance": "va-education-service-chapter-33",
+}
 MIN_YEARS = 5  # a program gets its own page once it has this many years of results
 
 NAMES = {
@@ -72,6 +84,12 @@ def agency_name(a):
     return NAMES.get(a, a)
 
 
+def _ag(s):
+    """The FY2026 file spells Treasury both "Treasury" and "TREASURY"; treat them as one agency."""
+    s = str(s).strip()
+    return "Treasury" if s.upper() == "TREASURY" else s
+
+
 def agency_slug(a):
     return slug(a.replace("(BBG)", ""))
 
@@ -89,7 +107,7 @@ def _col_idx(ref):
 
 
 def _read_xlsx_stdlib(path):
-    """Pure-stdlib fallback reader for FY2025_Dataset.xlsx when openpyxl is not installed."""
+    """Pure-stdlib fallback reader for the PaymentAccuracy.gov dataset when openpyxl is not installed."""
     ns_m = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
     ns_r = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
     with zipfile.ZipFile(path) as z:
@@ -161,7 +179,7 @@ def data():
         if not r or not r[0]:
             continue
         d = dict(zip(H, r))
-        R.append({"agency": d["Agency"].strip(), "program": " ".join(str(d["Program Name"]).split()), "fy": int(d["Fiscal Year"]),
+        R.append({"agency": _ag(d["Agency"]), "program": " ".join(str(d["Program Name"]).split()), "fy": int(d["Fiscal Year"]),
                   "outlays": d["Outlays Amount ($M)"], "improper": d["Improper Payment Amount ($M)"],
                   "unknown": d["Unknown Payment Amount  ($M)"], "total": d["Improper Payment and Unknown Payment Amount ($M)"] or 0,
                   "rate": d["Improper Payment and Unknown Payment Rate"], "over": d["Total Overpayments Amount ($M)"],
@@ -172,7 +190,7 @@ def data():
     for r in rc_rows[1:]:
         if not r or not r[0]:
             continue
-        key = (r[0].strip(), " ".join(str(r[1]).split()), int(r[3]))
+        key = (_ag(r[0]), " ".join(str(r[1]).split()), int(r[3]))
         for i in range(4, min(len(RH), len(r))):
             if isinstance(r[i], (int, float)):
                 RC[key][RH[i].strip()] += r[i]
@@ -182,7 +200,7 @@ def data():
     for r in rec_rows[1:]:
         if not r or not r[0]:
             continue
-        a = str(r[0]).strip()
+        a = _ag(r[0])
         for i, h in enumerate(RRH):
             m = re.match(r"(\d{4}) Overpayment Amount Identified", h)
             if m and i + 1 < len(r) and isinstance(r[i], (int, float)) and isinstance(r[i + 1], (int, float)):
@@ -192,7 +210,9 @@ def data():
     COMP = {}
     for r in ct[2:]:
         if r and r[0] and isinstance(r[0], str) and not str(r[0]).replace(".", "").isdigit():
-            COMP[r[0].strip()] = {int(CH[i]): r[i] for i in range(1, min(len(CH), len(r))) if isinstance(CH[i], int) and r[i] in ("Compliant", "Non-Compliant")}
+            # the file writes "Non-compliant" and "Non-Compliant"; read both as "Non-Compliant"
+            COMP.setdefault(_ag(r[0]), {}).update({int(CH[i]): ("Non-Compliant" if str(r[i]).lower() == "non-compliant" else r[i])
+                                                   for i in range(1, min(len(CH), len(r))) if isinstance(CH[i], int) and str(r[i]).lower() in ("compliant", "non-compliant")})
     by_prog = collections.defaultdict(list)
     for r in R:
         by_prog[(r["agency"], r["program"])].append(r)
@@ -211,6 +231,7 @@ def data():
         s = slug(f"{agency_slug(a)}-{program_core(p)}")
         if core_count[s] > 1:
             s = slug(f"{agency_slug(a)}-{p}")
+        s = KEEP_SLUG.get(s, s)
         while s in used:
             s += "-2"
         used.add(s)
@@ -286,7 +307,7 @@ def crumbs(*items):
 # Verified bi-directional cross-links between FraudBad cases and official state/agency/program ledgers.
 CASE_LINKS = {
     "federal-fraud-estimate": {"hubs": [("/hard-fraud", "All hard fraud cases"), ("/ledger", "Federal improper payment ledger"), ("/answers/how-much-fraud-is-in-the-federal-government", "How much federal fraud?")]},
-    "improper-payments-2025": {"hubs": [("/year/2025", "FY2025 improper payments"), ("/ledger", "All 64 FY2025 programs"), ("/agencies", "All 27 federal agencies")]},
+    "improper-payments-2025": {"hubs": [("/year/2025", "FY2025 improper payments"), ("/ledger", "The full ledger"), ("/agencies", "All 27 federal agencies")]},
     "pandemic-unemployment-fraud": {"agencies": ["dol"], "programs": ["dol-federal-state-unemployment-insurance"], "hubs": [("/states", "State UI improper-payment rates"), ("/answers/which-states-have-the-highest-unemployment-fraud-rates", "State UI fraud rankings")]},
     "ppp-eidl-loan-fraud": {"agencies": ["sba"], "programs": ["sba-disaster-assistance-loans", "sba-7-a-business-loans"], "hubs": [("/answers/how-much-pandemic-money-was-lost-to-fraud", "Pandemic relief fraud summary")]},
     "employee-retention-credit": {"agencies": ["treasury"], "hubs": [("/answers/how-much-pandemic-money-was-lost-to-fraud", "Pandemic relief fraud summary")]},
@@ -308,14 +329,14 @@ CASE_LINKS = {
     "mississippi-welfare-scandal": {"states": ["MS"], "agencies": ["hhs"]},
     "los-angeles-homelessness-spending": {"states": ["CA"], "agencies": ["hud"]},
     "los-angeles-hospice-fraud": {"states": ["CA"], "agencies": ["hhs"], "programs": ["hhs-medicare-fee-for-service-ffs"]},
-    "improper-payments-since-2003": {"hubs": [("/ledger", "The full ledger"), ("/years", "FY2004–FY2025 by year"), ("/answers/how-much-money-has-the-government-paid-wrong", "Total paid wrong since 2004")]},
+    "improper-payments-since-2003": {"hubs": [("/ledger", "The full ledger"), ("/years", "FY2004–FY2026 by year"), ("/answers/how-much-money-has-the-government-paid-wrong", "Total paid wrong since 2004")]},
     "health-care-waste": {"agencies": ["hhs"], "programs": ["hhs-medicare-fee-for-service-ffs", "hhs-medicaid"]},
     "tax-gap": {"agencies": ["treasury"]},
     "weapons-cost-overruns": {"agencies": ["dow"]},
     "unfixed-gao-savings": {"hubs": [("/ledger", "Federal improper payment ledger"), ("/agencies", "All 27 federal agencies")]},
     "federal-it-legacy-systems": {"agencies": ["gsa"]},
     "contracts-with-no-description": {"hubs": [("/contracts", "Explore all 100 top contracts"), ("/answers/which-federal-contracts-have-no-description", "Contracts with no description")]},
-    "data-existed-nobody-checked": {"hubs": [("/ledger#why", "FY2025 root causes"), ("/year/2025", "FY2025 improper payments"), ("/answers/which-federal-agencies-failed-payment-integrity-compliance", "Non-compliant agencies")]},
+    "data-existed-nobody-checked": {"hubs": [("/ledger#why", "FY2026 root causes"), ("/year/2025", "FY2025 improper payments"), ("/answers/which-federal-agencies-failed-payment-integrity-compliance", "Non-compliant agencies")]},
     "september-spending-rush": {"hubs": [("/contracts", "FY2026 top contracts"), ("/data", "Monthly contract CSV")]},
     "shuttered-venue-grants": {"agencies": ["sba"], "hubs": [("/answers/which-federal-programs-have-the-highest-error-rates", "Highest error-rate programs")]},
     "hud-rental-assistance-unverified": {"agencies": ["hud"], "programs": ["hud-housing-certificate-fund-and-tenant-based-rental-assistance", "hud-housing-for-persons-with-disability-section-811"]},
@@ -401,6 +422,7 @@ PROGRAM_TITLE_OVERRIDES = {
 
 # ------------------------------------------------------------------ program pages
 def build_programs(B):
+    import content_more as M
     D = data()
     latest = max(D["years"])
     f25 = sorted([r for r in D["R"] if r["fy"] == latest], key=lambda r: -(r["total"] or 0))
@@ -428,8 +450,8 @@ def build_programs(B):
                 f'<div class="bar-row"><span>{B.e(RC_PLAIN.get(k, k))}</span><div class="track"><div class="fill" style="--w:{v/mx*100:.1f}%"></div></div><b>{fmt(v)}</b></div>'
                 for k, v in items if v > 0) + f'</div><p class="src">Root-cause categories are set by OMB and reported by {B.e(agency_name(a))}. Total {fmt(tot)}.</p>')
         comp = D["COMP"].get(a, {})
-        c24 = comp.get(2024)
-        comp_line = f"{B.e(agency_name(a))} was rated <b>{'out of compliance' if c24 == 'Non-Compliant' else 'compliant'}</b> with the payment-integrity law for fiscal 2024." if c24 else ""
+        c24 = comp.get(M.CFY)
+        comp_line = f"{B.e(agency_name(a))} was rated <b>{'out of compliance' if c24 == 'Non-Compliant' else 'compliant'}</b> with the payment-integrity law for fiscal {M.CFY}." if c24 else ""
         series = [(r["fy"], r["total"] or 0) for r in rs]
         rel_cases = _cases_for_program(B, url)
         rel_cases_html = (f'<section class="sec" style="background:var(--paper-2)"><div class="wrap"><h2>Related FraudBad cases</h2>'
@@ -582,6 +604,7 @@ def build_years(B):
 
 # ------------------------------------------------------------------ open data
 def build_data(B):
+    import content_more as M
     D = data()
     os.makedirs(os.path.join(B.OUT, "downloads"), exist_ok=True)
 
@@ -620,7 +643,7 @@ def build_data(B):
     n4 = wcsv("contract-obligations-by-month.csv", ["fiscal_year", "fiscal_month", "obligations_usd"], mrows)
     n5 = wcsv("sources.csv", ["id", "title", "publisher", "date", "url"], [[k, *v] for k, v in sorted(B.S.items())])
     files = [
-        ("improper-payments-by-program.csv", n1, "Every program's result for every year, FY2004–FY2025, from the government's own file. Money in millions of dollars; rate is improper plus unverifiable payments ÷ outlays."),
+        ("improper-payments-by-program.csv", n1, f"Every program's result for every year, FY2004–FY{M.LFY}, from the government's own file. Money in millions of dollars; rate is improper plus unverifiable payments ÷ outlays."),
         ("improper-payments-by-year.csv", n2, "All programs combined, one row per fiscal year (our sums)."),
         ("cases.json", len(cases), "Every case on this site with its receipt lines, evidence level and full source list."),
         ("cases.csv", n3, "The same cases, one row each, for spreadsheets."),
@@ -633,13 +656,13 @@ def build_data(B):
 </div></section>
 <section class="sec" style="background:#fff;border-top:1px solid var(--rule)"><div class="wrap prose">
 <h2>How to cite it</h2>
-<p class="cite">FraudBad, "{B.e('Improper payments by program, FY2004–FY2025')}," fraudbad.com/data, updated {B.e(B.UPDATED_HUMAN)}. Based on PaymentAccuracy.gov's FY2025 dataset.</p>
+<p class="cite">FraudBad, "{B.e(f'Improper payments by program, FY2004–FY{M.LFY}')}," fraudbad.com/data, updated {B.e(B.UPDATED_HUMAN)}. Based on PaymentAccuracy.gov's FY{M.LFY} dataset.</p>
 <h2>Use it</h2>
 <p>Government figures are public domain. Our compilation is free to use with credit (CC BY 4.0). Charts and receipts on this site can be embedded: every case page has an embed code.</p>
 <p>Found an error? <a href="/corrections">See the corrections log</a> or <a href="https://america.co/work-with-us">send the source</a>.</p>
 </div></section>
 {src_line(B, ['pa_data', 'usas_month'])}"""
-    data_desc = "Download FraudBad open datasets: federal improper payments FY2004–FY2025, all 43 sourced cases, monthly contract obligations, and full citations."
+    data_desc = f"Download FraudBad open datasets: federal improper payments FY2004–FY{M.LFY}, all 43 sourced cases, monthly contract obligations, and full citations."
     ds_ld = [{
         "@context": "https://schema.org", "@type": "Dataset",
         "name": "FraudBad Open Data: Federal Improper Payments, Contracts & Sourced Fraud Cases",
@@ -661,6 +684,7 @@ def build_data(B):
 
 # ------------------------------------------------------------------ about + corrections
 CORRECTIONS = [
+    ("2026-11-30", "ledger", "Moved the ledger, year, agency and program pages to PaymentAccuracy.gov's new FY2026 dataset. The running total is now $3.18 trillion through fiscal 2026, and fiscal 2026 alone was $197.5B. The new file renames nine programs; their pages keep the same addresses. The venue-grant and HUD rental-assistance cases still describe fiscal 2025, because neither program reported in fiscal 2026."),
     ("2026-11-23", "ledger", "Fixed the overpayment-recovery totals on the ledger, year pages and the improper-payments case. Our sum had counted the dataset's own \"Grand Total\" row along with the agency rows, which doubled every year's figure. Fiscal 2025 is $38.8B flagged and $23.9B recovered, not $77.5B and $47.8B. Recovery rates didn't change."),
     ("2026-11-10", "transparency", "Updated the federal \"Who got it\" cell: a law signed Sept 11, 2026 (Public Law 119-106, the Stop Secret Spending Act) now requires other transaction agreements to be reported to USAspending.gov. The page had said only that they aren't consistently reported."),
     ("2026-11-10", "health-care-waste", "Replaced a dead link to the 2019 JAMA study's press release with a news report of the same figures. The figures didn't change."),
@@ -742,6 +766,7 @@ def _rfc822(d):
 
 # ------------------------------------------------------------------ SSR entity & category hubs
 def build_agencies_index(B):
+    import content_more as M
     D = data()
     latest = max(D["years"])
     rows_data = []
@@ -750,7 +775,7 @@ def build_agencies_index(B):
         total = sum(r["total"] or 0 for r in rs)
         fy25 = sum(r["total"] or 0 for r in rs if r["fy"] == latest)
         progs = len({r["program"] for r in rs})
-        c24 = D["COMP"].get(a, {}).get(2024)
+        c24 = D["COMP"].get(a, {}).get(M.CFY)
         comp_txt = "Non-compliant" if c24 == "Non-Compliant" else ("Compliant" if c24 == "Compliant" else "—")
         rows_data.append((total, fy25, a, progs, comp_txt, min(r["fy"] for r in rs), max(r["fy"] for r in rs)))
     rows_data.sort(key=lambda t: (-t[0], t[2]))
@@ -769,17 +794,17 @@ def build_agencies_index(B):
 <div class="big-grid">
 <div class="big"><b>{len(rows_data)}</b><span>federal agencies in OMB's improper-payment dataset</span></div>
 <div class="big"><b>${cum/1e6:.2f}T</b><span>cumulative improper &amp; unproven payments, FY2004–FY{latest}</span></div>
-<div class="big"><b>{sum(1 for t in rows_data if t[4] == 'Non-compliant')}</b><span>agencies rated non-compliant in FY2024</span></div>
+<div class="big"><b>{sum(1 for t in rows_data if t[4] == 'Non-compliant')}</b><span>agencies rated non-compliant in FY{M.CFY}</span></div>
 </div></div></section>
 <section class="sec" style="background:#fff;border-top:1px solid var(--rule)"><div class="wrap">
 <h2>All {len(rows_data)} federal agencies, ranked by cumulative total</h2>
-<div class="tbl-wrap"><table class="tbl ledger fit"><thead><tr><th>#</th><th>Agency</th><th>Total wrong/unproven</th><th class="hide-sm">FY{latest}</th><th class="hide-sm">Programs</th><th>FY2024 compliance</th></tr></thead><tbody>{"".join(trs)}</tbody></table></div>
-<p class="src" style="margin-top:14px">Every agency that has reported improper or unknown payments in OMB's FY2025 dataset (FY2004–FY{latest}). Explore <a href="/programs">all {len(D['links'])} programs</a> or <a href="/years">every fiscal year</a>.</p>
+<div class="tbl-wrap"><table class="tbl ledger fit"><thead><tr><th>#</th><th>Agency</th><th>Total wrong/unproven</th><th class="hide-sm">FY{latest}</th><th class="hide-sm">Programs</th><th>FY{M.CFY} compliance</th></tr></thead><tbody>{"".join(trs)}</tbody></table></div>
+<p class="src" style="margin-top:14px">Every agency that has reported improper or unknown payments in OMB's FY{latest} dataset (FY2004–FY{latest}). Explore <a href="/programs">all {len(D['links'])} programs</a> or <a href="/years">every fiscal year</a>.</p>
 </div></section>
 {src_line(B, ['pa_data', 'pa_site'])}"""
     desc = f"All {len(rows_data)} federal agencies ranked by cumulative improper and unverifiable payments (FY2004–FY{latest}), program counts, and PIIA compliance status."
     ld = [
-        {"@context": "https://schema.org", "@type": "Dataset", "name": "Federal improper payments by agency, FY2004–FY2025",
+        {"@context": "https://schema.org", "@type": "Dataset", "name": f"Federal improper payments by agency, FY2004–FY{latest}",
          "description": desc, "url": B.SITE + "/agencies", "creator": {"@type": "Organization", "name": "Office of Management and Budget"},
          "isBasedOn": B.S["pa_data"][3], "dateModified": B.UPDATED, "license": "https://www.usa.gov/government-works"},
         {"@context": "https://schema.org", "@type": "ItemList", "name": "Federal agencies reporting improper payments",
@@ -793,6 +818,7 @@ def build_agencies_index(B):
 
 
 def build_programs_index(B):
+    import content_more as M
     D = data()
     items = []
     for (a, p), url in D["links"].items():
@@ -814,7 +840,7 @@ def build_programs_index(B):
     body = f"""<section class="sec"><div class="wrap">{crumbs(('The ledger', '/ledger'), ('All programs', None))}
 <div class="pick"><label for="pq">Filter</label><input id="pq" type="search" placeholder="Program or agency (e.g. Medicaid, SNAP, VA, SBA)" autocomplete="off" data-vital-event="tool_used"></div>
 <div class="tbl-wrap"><table class="tbl ledger fit" id="pt"><thead><tr><th>#</th><th>Program</th><th>Cumulative wrong/unproven</th><th class="hide-sm">Latest</th><th>Latest rate</th><th class="hide-sm">Years</th></tr></thead><tbody>{"".join(trs)}</tbody></table></div>
-<p class="src" style="margin-top:14px">Every federal program with at least {MIN_YEARS} years of official reporting in OMB's FY2025 dataset ({len(items)} programs). See also <a href="/agencies">all 27 agencies</a> and <a href="/years">all {len(D['years'])} fiscal years</a>.</p>
+<p class="src" style="margin-top:14px">Every federal program with at least {MIN_YEARS} years of official reporting in OMB's FY{M.LFY} dataset ({len(items)} programs). See also <a href="/agencies">all 27 agencies</a> and <a href="/years">all {len(D['years'])} fiscal years</a>.</p>
 </div></section>
 <script>
 (() => {{ const q = document.getElementById('pq'), rows = [...document.querySelectorAll('#pt tbody tr')];
@@ -832,6 +858,7 @@ def build_programs_index(B):
 
 
 def build_years_index(B):
+    import content_more as M
     D = data()
     series = []
     trs = []
@@ -851,7 +878,7 @@ def build_years_index(B):
     body = f"""<section class="sec"><div class="wrap">{crumbs(('The ledger', '/ledger'), ('Years', None))}
 <h2>Improper and unverifiable payments, FY{D['years'][0]}–FY{D['years'][-1]}</h2>
 {year_bars(series, B, link=True)}
-<p class="src" style="margin-top:14px">Cumulative total across all reporting programs: ${cum/1e6:.2f} trillion (our sum from OMB's FY2025 dataset). Click any bar or year below for that year's full program breakdown.</p>
+<p class="src" style="margin-top:14px">Cumulative total across all reporting programs: ${cum/1e6:.2f} trillion (our sum from OMB's FY{M.LFY} dataset). Click any bar or year below for that year's full program breakdown.</p>
 </div></section>
 <section class="sec" style="background:#fff;border-top:1px solid var(--rule)"><div class="wrap">
 <div class="tbl-wrap"><table class="tbl ledger fit"><thead><tr><th>Fiscal year</th><th>Wrong or unproven</th><th class="hide-sm">Reporting outlays</th><th>Combined rate</th><th class="hide-sm">Programs</th><th class="hide-sm">Change</th></tr></thead><tbody>{"".join(r[1] for r in trs)}</tbody></table></div>
@@ -863,7 +890,7 @@ def build_years_index(B):
               "isBasedOn": B.S["pa_data"][3], "temporalCoverage": f"{D['years'][0]}/{D['years'][-1]}",
               "dateModified": B.UPDATED, "license": "https://www.usa.gov/government-works"}]
     page(B, "years.html", "ledger", f"Federal Improper Payments by Year (FY{D['years'][0]}–FY{D['years'][-1]}) | FraudBad",
-         desc, "og-ledger.png", "The ledger · Archive", "Every fiscal year, FY2004–FY2025",
+         desc, "og-ledger.png", "The ledger · Archive", f"Every fiscal year, FY2004–FY{M.LFY}",
          f"{len(D['years'])} years of official improper-payment estimates, totaling ${cum/1e6:.2f} trillion across reporting federal programs.",
          body, ld=ds_ld, breadcrumbs=[("Home", "/"), ("The ledger", "/ledger"), ("Years", "/years")])
 
@@ -1295,21 +1322,21 @@ def build_answers(B, state_rows):
         ("how-much-fraud-is-in-the-federal-government", "How much fraud is there in the federal government?",
          "The Government Accountability Office estimates the federal government loses $233 billion to $521 billion a year to fraud.",
          f"""<p>That's GAO's estimate, based on fiscal years 2018 through 2022. It's a range because most fraud is never caught, so it can't be counted directly.</p>
-<p>A separate, official number is often confused with it: improper payments, money paid in the wrong amount, to the wrong person or without proof. Agencies reported {fmt(M.FY25/1e6)} of those in fiscal {latest}. Some improper payments are fraud; many are mistakes. <a href="/answers/what-is-an-improper-payment">What counts as an improper payment</a>.</p>
+<p>A separate, official number is often confused with it: improper payments, money paid in the wrong amount, to the wrong person or without proof. Agencies reported {fmt(M.FYL/1e6)} of those in fiscal {latest}. Some improper payments are fraud; many are mistakes. <a href="/answers/what-is-an-improper-payment">What counts as an improper payment</a>.</p>
 {cards("federal-fraud-estimate", "pandemic-unemployment-fraud", "ppp-eidl-loan-fraud")}""", ["gao_fraud", "pa_data"], None),
         ("what-is-an-improper-payment", "What is an improper payment?",
-         f"An improper payment is federal money paid in the wrong amount, to the wrong person, or without the records to prove it was right. Agencies reported {fmt(M.FY25/1e6)} of them in fiscal {latest}.",
+         f"An improper payment is federal money paid in the wrong amount, to the wrong person, or without the records to prove it was right. Agencies reported {fmt(M.FYL/1e6)} of them in fiscal {latest}.",
          f"""<p>The Payment Integrity Information Act of 2019 requires agencies to measure these payments every year, publish them and cut them. Payments the agency can't prove right or wrong are counted too, as \"unknown\" payments.</p>
 <p>Most improper payments aren't fraud. By the government's own root-cause count, {fmt(M.RC_FAIL/1e6)} of fiscal {latest}'s total went out wrong even though the information to stop it existed and the agency could get to it. <a href="/data-existed-nobody-checked">More on that</a>.</p>
 <p>See <a href="/ledger">every program's numbers</a>, or <a href="/answers/which-federal-programs-have-the-most-improper-payments">the ten biggest</a>.</p>""", ["omb_m2119", "pa_data", "gao_ip"], None),
         ("how-much-money-has-the-government-paid-wrong", "How much money has the federal government paid wrong?",
          f"Federal agencies have reported ${M.CUM/1e12:.2f} trillion in improper and unverifiable payments since fiscal {M.FIRST_YEAR}, by our sum of the government's own data.",
-         f"""<p>Through fiscal 2024 the total is ${M.CUM24/1e12:.2f} trillion, which matches GAO's published figure of about $2.8 trillion. Fiscal {latest} alone added {fmt(M.FY25/1e6)}.</p>
+         f"""<p>Through fiscal 2024 the total is ${M.CUM24/1e12:.2f} trillion, which matches GAO's published figure of about $2.8 trillion. Fiscal {latest} alone added {fmt(M.FYL/1e6)}.</p>
 <p>The total only counts programs that report. Some large programs, such as Temporary Assistance for Needy Families, have never been included.</p>
 {embed_code(B, "ledger", "Federal improper payments by year", 420)}
 <p><a href="/ledger">The year-by-year chart and every program →</a> · <a href="/years">Every fiscal year →</a></p>""", ["pa_data", "gao_ip_cum"], None),
         ("which-federal-programs-have-the-most-improper-payments", "Which federal programs have the most improper payments?",
-         f"{program_parts(f25[0]['program'])[1]} had the most in fiscal {latest}: {fmt(f25[0]['total'])} paid wrong or without proof. The ten biggest programs made up {sum(r['total'] or 0 for r in f25[:10])/sum(r['total'] or 0 for r in f25)*100:.0f}% of the {fmt(M.FY25/1e6)} total (our math).",
+         f"{program_parts(f25[0]['program'])[1]} had the most in fiscal {latest}: {fmt(f25[0]['total'])} paid wrong or without proof. The ten biggest programs made up {sum(r['total'] or 0 for r in f25[:10])/sum(r['total'] or 0 for r in f25)*100:.0f}% of the {fmt(M.FYL/1e6)} total (our math).",
          f"""<div class="tbl-wrap"><table class="tbl ledger fit"><thead><tr><th>#</th><th>Program</th><th>Wrong or unproven, FY{latest}</th><th>Rate</th></tr></thead><tbody>{top10}</tbody></table></div>
 <p style="margin-top:18px">All {len(f25)} programs that reported are on <a href="/ledger">the ledger</a>. See also <a href="/answers/which-federal-programs-have-the-highest-error-rates">programs with the highest error rates</a>.</p>""", ["pa_data", "pa_site"], None),
         ("how-much-pandemic-money-was-lost-to-fraud", "How much pandemic relief money was lost to fraud?",
@@ -1330,16 +1357,16 @@ def build_answers(B, state_rows):
 <div><h2>Lowest improper rates</h2><div class="tbl-wrap"><table class="tbl ledger fit"><thead><tr><th>#</th><th>State</th><th>Paid wrong</th><th>Fraud</th></tr></thead><tbody>{ui_lo_rows}</tbody></table></div></div></div>
 <p style="margin-top:18px">See <a href="/states">every state's SNAP and unemployment scores</a> and <a href="/pandemic-unemployment-fraud">pandemic UI fraud losses</a>.</p>""", ["ui_scorecard", "gao_ui"], None),
         ("which-federal-agencies-failed-payment-integrity-compliance", "Which federal agencies failed payment integrity compliance?",
-         f"{len(M.NONCOMP)} of {M.N_AGENCIES} rated federal agencies were found non-compliant with the Payment Integrity Information Act (PIIA) for fiscal 2024.",
-         f"""<p>Inspectors general audit each agency's payment-integrity reporting every year under the Payment Integrity Information Act of 2019. These agencies were rated non-compliant in OMB's FY2025 dataset (FY2024 compliance column):</p>
-<div class="tbl-wrap"><table class="tbl fit"><thead><tr><th>Agency</th><th>FY2024 status</th><th>History in dataset</th></tr></thead><tbody>{"".join(nc_rows)}</tbody></table></div>
+         f"{len(M.NONCOMP)} of {M.N_AGENCIES} rated federal agencies were found non-compliant with the Payment Integrity Information Act (PIIA) for fiscal {M.CFY}.",
+         f"""<p>Inspectors general audit each agency's payment-integrity reporting every year under the Payment Integrity Information Act of 2019. These agencies were rated non-compliant in OMB's FY{M.LFY} dataset (FY{M.CFY} compliance column):</p>
+<div class="tbl-wrap"><table class="tbl fit"><thead><tr><th>Agency</th><th>FY{M.CFY} status</th><th>History in dataset</th></tr></thead><tbody>{"".join(nc_rows)}</tbody></table></div>
 <p style="margin-top:18px">Explore <a href="/agencies">all 27 federal agencies</a> and <a href="/ledger#law">the compliance breakdown on the ledger</a>.</p>""", ["pa_data", "pa_site", "omb_m2119"], None),
         ("how-much-improper-payment-money-is-recovered", "How much improper payment money does the government recover?",
-         f"In fiscal 2025, federal agencies recovered {fmt(M.REC25['recovered_m'])} after flagging {fmt(M.REC25['identified_m'])} in overpayments to claw back. Since FY2016, agencies recovered {fmt(rec_tot_got)} of {fmt(rec_tot_id)} identified.",
-         f"""<p>OMB's FY2025 dataset tracks overpayments agencies identified for recapture and the amounts actually recovered each fiscal year (recoveries in a year can include overpayments flagged in earlier years):</p>
+         f"In fiscal {M.LFY}, federal agencies recovered {fmt(M.RECL['recovered_m'])} after flagging {fmt(M.RECL['identified_m'])} in overpayments to claw back. Since FY2016, agencies recovered {fmt(rec_tot_got)} of {fmt(rec_tot_id)} identified.",
+         f"""<p>OMB's FY{M.LFY} dataset tracks overpayments agencies identified for recapture and the amounts actually recovered each fiscal year (recoveries in a year can include overpayments flagged in earlier years):</p>
 <div class="tbl-wrap"><table class="tbl fit"><thead><tr><th>Fiscal year</th><th>Flagged to recover</th><th>Recovered</th><th>Ratio</th></tr></thead><tbody>{rec_trs}</tbody></table></div>
 <p style="margin-top:18px">See <a href="/ledger#recovery">the clawback chart on the ledger</a> and <a href="/federal-debt-never-collected">uncollected federal debt</a>.</p>""", ["pa_data", "treas_debt24"],
-         f"In FY2025 federal agencies recovered {fmt(M.REC25['recovered_m'])} of {fmt(M.REC25['identified_m'])} flagged; since FY2016, {fmt(rec_tot_got)} of {fmt(rec_tot_id)} identified."),
+         f"In FY{M.LFY} federal agencies recovered {fmt(M.RECL['recovered_m'])} of {fmt(M.RECL['identified_m'])} flagged; since FY2016, {fmt(rec_tot_got)} of {fmt(rec_tot_id)} identified."),
         ("which-federal-programs-have-the-highest-error-rates", "Which federal programs have the highest improper payment rates?",
          f"{program_parts(f25_by_rate[0]['program'])[1]} had the highest improper-payment rate in fiscal {latest} at {pct(f25_by_rate[0]['rate'])}. Overall, {M.OVER10} programs had error rates of 10% or higher.",
          f"""<p>Dollar totals are dominated by massive programs like Medicare and Medicaid. Ranking by error rate shows which programs lose the largest share of every dollar paid out:</p>
