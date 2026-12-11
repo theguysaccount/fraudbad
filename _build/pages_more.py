@@ -710,7 +710,7 @@ def build_about(B):
 <p>We don't name people who haven't been charged. We don't call a charge a conviction or a settlement an admission. Improper payments are not all fraud, and every page says what kind of number it shows.</p>
 <h2>Corrections and contact</h2>
 <p>We fix mistakes in public. Every change to a fact is listed in the <a href="/corrections">corrections log</a>. To report an error, email the source to <a href="mailto:press@fraudbad.com">press@fraudbad.com</a>.</p>
-<p>The data behind every page is free to download on the <a href="/data">open data page</a>.</p>
+<p>The data behind every page is free to download on the <a href="/data">open data page</a>. Want to steward and scale this public-spending accountability platform full time? <a href="/lead">Apply to lead FraudBad →</a></p>
 </div></section>"""
     page(B, "about.html", "", "About FraudBad: who we are and how we work", "FraudBad links every number about fraud and waste in American government to its source. How it works, what it won't do, and how to correct it.",
          "og-home.png", "About", "About FraudBad", "Every number on this site links to the public record it came from. Here's how the site works.", body)
@@ -721,6 +721,64 @@ def build_about(B):
 </div></section>"""
     page(B, "corrections.html", "", "Corrections log | FraudBad", "Every factual change made to FraudBad after publication, with its date.",
          "og-home.png", "Corrections", "Corrections", "When we get something wrong, we fix it here, in public, with the date.", body)
+
+
+def build_lead(B):
+    import content_more as M
+    faqs = [
+        ("What does a FraudBad vision steward own?",
+         "A steward owns the product roadmap, automated public-record pipelines (OIG, GAO, OMB PaymentAccuracy, USAspending), editorial accuracy, and growth of FraudBad as an independent accountability publication."),
+        ("How do I apply to lead FraudBad?",
+         "Submit an operator application through RSIO Vision (rsio.org/vision#join) or Persist Ventures Co-Foundathon (persist.org/apply-to-cofoundathon), noting FraudBad and the data or investigative growth wedge you want to ship first."),
+        ("What live infrastructure is already running?",
+         f"FraudBad publishes {len(B.ORDERED)} source-cited cases, a ${M.CUM/1e12:.2f}T federal improper-payment ledger through FY{M.LFY}, 51-state audit rankings, open CSV/JSON downloads, and embeddable public receipts at fraudbad.com."),
+    ]
+    faq_ld = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+            for q, a in faqs
+        ],
+    }
+    faq_html = "".join(
+        f'<details style="margin:12px 0;padding:14px 16px;border:1px solid var(--rule);border-radius:8px;background:#fff"'
+        f'{" open" if i == 0 else ""}><summary style="cursor:pointer;font-weight:700">{B.e(q)}</summary>'
+        f'<p style="margin:10px 0 0">{B.e(a)}</p></details>'
+        for i, (q, a) in enumerate(faqs)
+    )
+    body = f"""<section class="sec"><div class="wrap prose">
+{crumbs(('About', '/about'), ('Lead FraudBad', None))}
+<h2>Steward an open-data public accountability flagship</h2>
+<p>FraudBad already runs in production at <a href="/">fraudbad.com</a> with <strong>{len(B.ORDERED)} source-cited cases</strong>, a <strong>${M.CUM/1e12:.2f}T</strong> improper-payment ledger across <strong>{M.N_AGENCIES} federal agencies</strong> (FY{M.FIRST_YEAR}–FY{M.LFY}), 51-state SNAP and unemployment scorecards, and downloadable CSV/JSON datasets on <a href="/data">/data</a>.</p>
+<p>Instead of starting from zero, a founding steward inherits a live domain, verified public-record build pipeline, and automated verification suite — and focuses on expanding coverage, investigative partnerships, and citizen reach.</p>
+<div style="display:flex;flex-wrap:wrap;gap:12px;margin:24px 0">
+<a class="btn" href="https://rsio.org/vision#join" rel="noopener" data-vital-event="offer_clicked">Apply via RSIO Vision →</a>
+<a class="btn ink" href="https://persist.org/apply-to-cofoundathon" rel="noopener" data-vital-event="offer_clicked">Apply via Persist Co-Foundathon →</a>
+</div>
+<h2>What you inherit on day one</h2>
+<ul>
+<li><strong>Live custom domain &amp; static velocity:</strong> Zero-cookie static architecture served from GitHub Pages with full SEO, sitemaps, Atom feed, and IndexNow automation.</li>
+<li><strong>Verified source pipeline:</strong> Every figure traces to GAO, OIG, DOJ, OMB PaymentAccuracy, or USAspending records in <code>_build/</code>.</li>
+<li><strong>Editorial &amp; data freedom:</strong> Open <a href="/corrections">corrections log</a>, <a href="/method">published evidence standard</a>, and <a href="/answers/">answer hubs</a> built for reporters, researchers, and AI citation engines.</li>
+</ul>
+<h2>Common questions</h2>
+{faq_html}
+</div></section>"""
+    page(
+        B,
+        "lead.html",
+        "",
+        "Lead FraudBad — Steward This Accountability Vision",
+        f"Apply to steward FraudBad.com: {len(B.ORDERED)} sourced cases and a ${M.CUM/1e12:.2f}T improper-payment ledger live on day one. Join via RSIO Vision or Persist Ventures.",
+        "og-home.png",
+        "Steward this vision",
+        "Lead FraudBad",
+        "Take ownership of a live, source-cited U.S. government spending fraud and improper-payment ledger — and scale its civic reach.",
+        body,
+        ld=[faq_ld],
+        breadcrumbs=[("Home", "/"), ("About", "/about"), ("Lead FraudBad", "/lead")],
+    )
 
 
 # ------------------------------------------------------------------ embeds
@@ -980,6 +1038,7 @@ def build_all(B, added_by_slug):
     build_years(B)
     build_data(B)
     build_about(B)
+    build_lead(B)
     build_embeds(B)
     build_ledger_embed(B)
     build_feed(B, added_by_slug)
