@@ -107,6 +107,7 @@ def head(title, desc, path, og, jsonld=None, extra=""):
 <link rel="preload" href="/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css?v={V}">
 <script defer src="https://rsio.org/vital.js" data-site="fraudbad.com"></script>
+<script defer src="https://rsio-capi.cuelayer.workers.dev/p.js?site=fraudbad.com"></script>
 {ld}{extra}
 </head>
 <body>
@@ -185,7 +186,7 @@ def footer():
     return f"""<footer class="foot"><div class="wrap">
 <div><a class="mark" href="/"><span class="f">Fraud</span><span class="b">Bad</span></a>
 <p style="margin-top:14px">An independent public-interest site. Not a government website. Every figure links to the auditor, inspector general, court record or agency report it came from.</p></div>
-<nav aria-label="Site"><a href="/#cases">All cases</a><a href="/hard-fraud">Hard fraud</a><a href="/soft-fraud">Soft fraud</a><a href="/cases/federal">Federal cases</a><a href="/cases/state">State cases</a><a href="/cases/local">Local cases</a><a href="/ledger">Every program's error rate</a><a href="/agencies">All agencies</a><a href="/programs">All programs</a><a href="/years">By fiscal year</a><a href="/transparency">Where the receipts stop</a><a href="/method">How we judge cases</a><a href="/answers/">Answers</a><a href="/contracts">Contract explorer</a><a href="/states">Every state, ranked</a><a href="/state-audits">State single audits</a><a href="/your-share">Your share</a><a href="/data">Open data</a><a href="/about">About</a><a href="/lead">Lead this vision</a><a href="/corrections">Corrections</a><a href="__SIGN_footer__" data-vital-event="signup_started">Sign the Receipts Act</a></nav>
+<nav aria-label="Site"><a href="/#cases">All cases</a><a href="/hard-fraud">Hard fraud</a><a href="/soft-fraud">Soft fraud</a><a href="/cases/federal">Federal cases</a><a href="/cases/state">State cases</a><a href="/cases/local">Local cases</a><a href="/ledger">Every program's error rate</a><a href="/agencies">All agencies</a><a href="/programs">All programs</a><a href="/years">By fiscal year</a><a href="/transparency">Where the receipts stop</a><a href="/method">How we judge cases</a><a href="/answers/">Answers</a><a href="/contracts">Contract explorer</a><a href="/states">Every state, ranked</a><a href="/state-audits">State single audits</a><a href="/your-share">Your share</a><a href="/data">Open data</a><a href="/pricing" data-vital-event="offer_clicked">Research Pro</a><a href="/about">About</a><a href="/lead">Lead this vision</a><a href="/corrections">Corrections</a><a href="__SIGN_footer__" data-vital-event="signup_started">Sign the Receipts Act</a></nav>
 <nav aria-label="America.co"><a href="https://america.co/">America.co</a>{''.join(f'<a href="{u}" rel="noopener">{n}</a>' for n,u in SOCIALS)}<a href="https://america.co/work-with-us">Send a correction</a></nav>
 <p class="fine">Updated {UPDATED_HUMAN}. Charges are accusations; everyone charged is presumed innocent until proven guilty. Improper payments are not all fraud — each page says what kind of number it is.</p>
 </div></footer>
@@ -400,6 +401,25 @@ def build_home():
 <div class="mini" role="group" aria-label="How far you can follow a public dollar">{mini_html}</div>
 <p style="margin-top:26px"><a class="btn ink" href="/transparency" data-vital-event="offer_clicked">See the full map →</a></p>
 </div></section>
+<section class="sec" style="background:var(--paper-2);border-top:1px solid var(--rule)" aria-labelledby="pro-h"><div class="wrap">
+<div class="sec-head"><div><p class="kicker" style="color:var(--red)">For newsrooms, analysts &amp; oversight teams</p><h2 id="pro-h">Download the full dataset or commission a dossier</h2></div>
+<p>Public records on <a href="/data">/data</a> remain free under CC BY 4.0. Need the joined 50-state archive, ongoing federal update alerts, or a custom cited agency audit?</p></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-top:20px">
+<div style="background:#fff;border:1px solid var(--rule);border-radius:8px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:14px">
+<div><p class="kicker" style="color:var(--red);margin-bottom:6px">One-time download</p><h3 style="margin:0 0 8px">50-State Fraud Dataset (CSV + JSON)</h3><p style="font:700 26px/1.1 var(--mono);margin:0 0 10px">$29</p><p style="margin:0">Joined package of all {len(CASES)} cases, the ${M.CUM/1e12:.2f}T FY{M.FIRST_YEAR}–FY{M.LFY} improper-payment ledger, 51-state audit rankings, and full citation index.</p></div>
+<a class="btn sm" href="https://buy.stripe.com/5kQcN66D83ZO9yYesdd7s3t" rel="noopener" data-vital-event="offer_clicked">Get Dataset ($29) →</a>
+</div>
+<div style="background:#fff;border:1.5px solid var(--ink);border-radius:8px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:14px">
+<div><p class="kicker" style="color:var(--red);margin-bottom:6px">Monthly subscription</p><h3 style="margin:0 0 8px">FraudBad Research Pro</h3><p style="font:700 26px/1.1 var(--mono);margin:0 0 10px">$19/mo</p><p style="margin:0">Ongoing dataset refreshes, agency &amp; state improper-payment alerts when GAO, OIG, or OMB files update, plus bulk export requests.</p></div>
+<a class="btn sm" href="https://buy.stripe.com/28E7sMgdI0NC12sdo9d7s3u" rel="noopener" data-vital-event="offer_clicked">Start Research Pro ($19/mo) →</a>
+</div>
+<div style="background:#fff;border:1px solid var(--rule);border-radius:8px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:14px">
+<div><p class="kicker" style="color:var(--red);margin-bottom:6px">Bespoke audit packet</p><h3 style="margin:0 0 8px">Custom Agency or State Dossier</h3><p style="font:700 26px/1.1 var(--mono);margin:0 0 10px">$199</p><p style="margin:0">Cited investigative briefing compiling GAO, OIG, DOJ, and USAspending records for one federal agency, program, or state.</p></div>
+<a class="btn ink sm" href="https://buy.stripe.com/fZuaEY6D82VKdPegAld7s3v" rel="noopener" data-vital-event="offer_clicked">Order Custom Dossier ($199) →</a>
+</div>
+</div>
+<p style="margin-top:18px"><a href="/pricing" data-vital-event="offer_clicked">Compare all research options &amp; FAQs →</a></p>
+</div></section>
 </main>
 {cta()}{footer()}"""
     write("index.html", head(title, desc, "/", "og-home.png", ld) + body)
@@ -472,6 +492,15 @@ def build_case(i, c):
 <a class="btn" href="__SIGN_inline__" data-vital-event="signup_started">Sign it on America.co ↗</a>
 </div>
 <div class="share"><button class="btn ink sm" data-copy="{url}" data-vital-event="tool_used">Copy link</button><a class="btn ink sm" href="{e(x_url)}" rel="noopener" data-vital-event="offer_clicked">Post on X</a><button class="btn ink sm" data-share="{url}" data-vital-event="tool_used">Share</button><p class="status" aria-live="polite"></p></div>
+<div class="receipt flat static" style="padding:18px;margin-top:16px">
+<p class="kicker" style="color:var(--red);margin-bottom:6px">Research &amp; exports</p>
+<p style="font-weight:700;margin:0 0 8px">Need the structured dataset or a custom state/agency dossier?</p>
+<p style="font-size:14px;margin:0 0 12px">Get the joined 50-state CSV+JSON archive ($29), ongoing Research Pro updates ($19/mo), or a cited custom dossier ($199).</p>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<a class="btn sm" href="https://buy.stripe.com/5kQcN66D83ZO9yYesdd7s3t" rel="noopener" data-vital-event="offer_clicked">Dataset ($29) →</a>
+<a class="btn ink sm" href="/pricing" data-vital-event="offer_clicked">Research Pro →</a>
+</div>
+</div>
 {__import__("pages_more").embed_snippet(__import__("sys").modules[__name__], c)}
 </aside>
 </div>
@@ -827,6 +856,7 @@ def build_meta():
         f"- [Agencies]({SITE}/agencies): Cases and improper payments organized by agency.\n"
         f"- [Method]({SITE}/method): Sourcing and editorial methodology.\n"
         f"- [Lead FraudBad]({SITE}/lead): Apply to steward and scale this public-spending accountability platform.\n"
+        f"- [Research Pro & Pricing]({SITE}/pricing): Structured 50-state fraud dataset ($29), Research Pro ($19/mo), and bespoke agency/state dossiers ($199).\n"
     ))
     write("CNAME", "fraudbad.com\n")
     write(GSC_FILE, f"google-site-verification: {GSC_FILE}")

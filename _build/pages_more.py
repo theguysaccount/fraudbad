@@ -659,6 +659,7 @@ def build_data(B):
 <p class="cite">FraudBad, "{B.e(f'Improper payments by program, FY2004–FY{M.LFY}')}," fraudbad.com/data, updated {B.e(B.UPDATED_HUMAN)}. Based on PaymentAccuracy.gov's FY{M.LFY} dataset.</p>
 <h2>Use it</h2>
 <p>Government figures are public domain. Our compilation is free to use with credit (CC BY 4.0). Charts and receipts on this site can be embedded: every case page has an embed code.</p>
+<p><strong>Need the joined 50-state research archive, ongoing federal update alerts, or a custom cited agency/state dossier?</strong> <a href="/pricing" data-vital-event="offer_clicked">View FraudBad Research Pro &amp; Dossier pricing ($29 dataset · $19/mo Pro · $199 dossier) →</a></p>
 <p>Found an error? <a href="/corrections">See the corrections log</a> or <a href="https://america.co/work-with-us">send the source</a>.</p>
 </div></section>
 {src_line(B, ['pa_data', 'usas_month'])}"""
@@ -778,6 +779,101 @@ def build_lead(B):
         body,
         ld=[faq_ld],
         breadcrumbs=[("Home", "/"), ("About", "/about"), ("Lead FraudBad", "/lead")],
+    )
+
+
+def build_pricing(B):
+    import content_more as M
+    offers = [
+        ("FraudBad 50-State Fraud Cases Dataset (CSV + JSON)", "29.00", "one-time",
+         "https://buy.stripe.com/5kQcN66D83ZO9yYesdd7s3t",
+         f"Complete structured download joining all {len(B.ORDERED)} sourced cases, the ${M.CUM/1e12:.2f}T FY{M.FIRST_YEAR}–FY{M.LFY} federal improper-payment ledger, 51-state audit scorecards, and verified source URLs.",
+         "Get Dataset ($29) →"),
+        ("FraudBad Research Pro", "19.00", "monthly",
+         "https://buy.stripe.com/28E7sMgdI0NC12sdo9d7s3u",
+         "Ongoing dataset refreshes, agency and state alerts whenever GAO, OIG, USAspending, or PaymentAccuracy.gov records update, plus priority bulk export requests.",
+         "Start Research Pro ($19/mo) →"),
+        ("Custom Agency or State Investigative Dossier", "199.00", "one-time",
+         "https://buy.stripe.com/fZuaEY6D82VKdPegAld7s3v",
+         "Bespoke cited investigative research packet compiling GAO, OIG, DOJ, and improper-payment records for one target federal agency, program, or state.",
+         "Order Custom Dossier ($199) →"),
+    ]
+    faqs = [
+        ("Are the raw public datasets on /data still free?",
+         "Yes. Individual CSV and JSON tables on fraudbad.com/data remain free to download under CC BY 4.0. Paid options cover the joined research bundle, recurring federal-update alerts, and custom investigative dossiers."),
+        ("How are checkout payments processed?",
+         "Payments are processed securely via Stripe Checkout. Receipt confirmation and delivery instructions are sent immediately to your checkout email."),
+        ("Where do FraudBad figures come from?",
+         "Every figure is cited directly to official public records including GAO reports, federal Inspectors General, DOJ court filings, OMB PaymentAccuracy.gov, and USAspending.gov."),
+    ]
+    offer_ld = {
+        "@context": "https://schema.org",
+        "@type": "OfferCatalog",
+        "name": "FraudBad Research Data & Investigative Dossiers",
+        "url": f"{B.SITE}/pricing",
+        "itemListElement": [
+            {
+                "@type": "Offer",
+                "name": name,
+                "description": desc,
+                "price": price,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock",
+                "url": url,
+            }
+            for name, price, _, url, desc, _ in offers
+        ],
+    }
+    faq_ld = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+            for q, a in faqs
+        ],
+    }
+    cards = "".join(
+        f'<div style="background:#fff;border:{"1.5px solid var(--ink)" if i == 1 else "1px solid var(--rule)"};border-radius:8px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;gap:14px">'
+        f'<div><p class="kicker" style="color:var(--red);margin-bottom:6px">{B.e(cadence)}</p>'
+        f'<h2 style="margin:0 0 8px;font-size:22px">{B.e(name)}</h2>'
+        f'<p style="font:700 28px/1.1 var(--mono);margin:0 0 12px">${price.replace(".00","")}{"/mo" if cadence=="monthly" else ""}</p>'
+        f'<p style="margin:0">{B.e(desc)}</p></div>'
+        f'<a class="btn{" ink" if i == 2 else ""}" href="{url}" rel="noopener" data-vital-event="offer_clicked">{B.e(cta)}</a></div>'
+        for i, (name, price, cadence, url, desc, cta) in enumerate(offers)
+    )
+    faq_html = "".join(
+        f'<details style="margin:12px 0;padding:14px 16px;border:1px solid var(--rule);border-radius:8px;background:#fff"'
+        f'{" open" if i == 0 else ""}><summary style="cursor:pointer;font-weight:700">{B.e(q)}</summary>'
+        f'<p style="margin:10px 0 0">{B.e(a)}</p></details>'
+        for i, (q, a) in enumerate(faqs)
+    )
+    body = f"""<section class="sec"><div class="wrap">
+{crumbs(('Open data', '/data'), ('Research Pro & Pricing', None))}
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin:24px 0 36px">{cards}</div>
+<div class="prose">
+<h2>What is included</h2>
+<ul>
+<li><strong>Official public-record provenance:</strong> Every case and program row maps directly to GAO, OIG, DOJ, OMB PaymentAccuracy.gov, or USAspending.gov sources.</li>
+<li><strong>Free public tables preserved:</strong> Individual CSV/JSON files remain open on <a href="/data">/data</a> (CC BY 4.0).</li>
+<li><strong>Direct editorial contact:</strong> Questions or custom agency scope? Email <a href="mailto:press@fraudbad.com">press@fraudbad.com</a>.</li>
+</ul>
+<h2>Frequently asked questions</h2>
+{faq_html}
+</div>
+</div></section>"""
+    page(
+        B,
+        "pricing.html",
+        "",
+        "FraudBad Research Pro & Dataset Pricing — CSV/JSON & Custom Dossiers",
+        f"Download the joined 50-state FraudBad dataset ($29), subscribe to Research Pro update alerts ($19/mo), or commission a custom cited agency/state dossier ($199).",
+        "og-ledger.png",
+        "Research & exports",
+        "Research Pro & Custom Dossiers",
+        "Structured public-spending datasets, federal audit update alerts, and bespoke cited dossiers for newsrooms, analysts, and oversight teams.",
+        body,
+        ld=[offer_ld, faq_ld],
+        breadcrumbs=[("Home", "/"), ("Open data", "/data"), ("Research Pro & Pricing", "/pricing")],
     )
 
 
@@ -1039,6 +1135,7 @@ def build_all(B, added_by_slug):
     build_data(B)
     build_about(B)
     build_lead(B)
+    build_pricing(B)
     build_embeds(B)
     build_ledger_embed(B)
     build_feed(B, added_by_slug)
