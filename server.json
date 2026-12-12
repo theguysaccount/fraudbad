@@ -1,0 +1,24 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.fliclabs/fraudbad",
+  "title": "FraudBad Government Spending Fraud MCP",
+  "description": "Query 50-state U.S. government spending fraud cases and OIG/DOJ/GAO improper payment ledgers.",
+  "version": "1.0.0",
+  "websiteUrl": "https://fraudbad.com",
+  "repository": {
+    "url": "https://github.com/FlicLabs/persist-portfolio-mcp",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://fraudbad.com/favicon.ico",
+      "mimeType": "image/x-icon"
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://rsio-portfolio-mcp.cuelayer.workers.dev/fraudbad/mcp"
+    }
+  ]
+}

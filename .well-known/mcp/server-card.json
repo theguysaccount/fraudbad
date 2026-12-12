@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "1.0",
+  "serverInfo": {
+    "name": "fraudbad-mcp",
+    "title": "FraudBad Government Spending Fraud MCP",
+    "version": "1.0.0"
+  },
+  "description": "Query 50-state U.S. government spending fraud cases and OIG/DOJ/GAO improper payment ledgers.",
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://rsio-portfolio-mcp.cuelayer.workers.dev/fraudbad/mcp",
+    "protocolVersion": "2025-03-26"
+  },
+  "authentication": {
+    "required": false,
+    "type": "none"
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    }
+  },
+  "websiteUrl": "https://fraudbad.com",
+  "documentationUrl": "https://fraudbad.com/llms.txt",
+  "repositoryUrl": "https://github.com/FlicLabs/persist-portfolio-mcp",
+  "tools": [
+    {
+      "name": "lookup_state_fraud",
+      "title": "Lookup State Government Spending Fraud Profile",
+      "description": "Fetch live state-level SNAP/program error rates, rankings, and documented fraud cases from fraudbad.com/state/<abbr>."
+    },
+    {
+      "name": "search_fraud_cases",
+      "title": "Search Documented Government Fraud Cases",
+      "description": "Search documented OIG, DOJ, and GAO fraud case pages indexed in fraudbad.com/sitemap-cases.xml."
+    },
+    {
+      "name": "get_pricing_and_checkout",
+      "title": "Get FraudBad Verified Pricing & Checkout Links",
+      "description": "Return verified FraudBad plans, exact USD pricing, billing intervals, and direct Stripe Checkout or official pricing URLs."
+    },
+    {
+      "name": "read_llms_guide",
+      "title": "Read FraudBad Live LLMs Guide",
+      "description": "Fetch live documentation and structured overview from https://fraudbad.com/llms.txt (or homepage summary if llms.txt is unavailable)."
+    },
+    {
+      "name": "search_fraudbad_pages",
+      "title": "Search FraudBad Indexed Public Pages",
+      "description": "Fetch live public URLs from https://fraudbad.com/sitemap.xml and optionally filter by keyword."
+    },
+    {
+      "name": "fetch_page_summary",
+      "title": "Fetch FraudBad Page Summary",
+      "description": "Fetch any public HTTPS page on https://fraudbad.com (relative path or allowed canonical URL) and extract its title, description, headings, Stripe links, and clean text excerpt."
+    }
+  ]
+}
