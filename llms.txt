@@ -15,3 +15,8 @@ Last reviewed: 2026-11-27
 - [Method](https://fraudbad.com/method): Sourcing and editorial methodology.
 - [Lead FraudBad](https://fraudbad.com/lead): Apply to steward and scale this public-spending accountability platform.
 - [Research Pro & Pricing](https://fraudbad.com/pricing): Structured 50-state fraud dataset ($29), Research Pro ($19/mo), and bespoke agency/state dossiers ($199).
+
+## MCP Server (Model Context Protocol)
+
+- [Streamable HTTP MCP Endpoint](https://rsio-portfolio-mcp.cuelayer.workers.dev/fraudbad/mcp): Query 50-state fraud profiles, documented cases, and verified research plans.
+- [MCP Discovery](https://fraudbad.com/.well-known/mcp.json): Machine-readable MCP manifest (`/.well-known/mcp/server-card.json`, `/server.json`).

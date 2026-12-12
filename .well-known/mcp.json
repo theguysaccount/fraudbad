@@ -1,0 +1,50 @@
+{
+  "name": "fraudbad-mcp",
+  "title": "FraudBad Government Spending Fraud MCP",
+  "version": "1.0.0",
+  "description": "Query 50-state U.S. government spending fraud cases and OIG/DOJ/GAO improper payment ledgers.",
+  "protocolVersion": "2025-03-26",
+  "transport": "streamable-http",
+  "mcp_endpoint": "https://rsio-portfolio-mcp.cuelayer.workers.dev/fraudbad/mcp",
+  "endpoint": "https://rsio-portfolio-mcp.cuelayer.workers.dev/fraudbad/mcp",
+  "website_url": "https://fraudbad.com",
+  "pricing_url": "https://fraudbad.com/pricing",
+  "llms_txt": "https://fraudbad.com/llms.txt",
+  "server_card": "https://fraudbad.com/.well-known/mcp/server-card.json",
+  "server_json": "https://fraudbad.com/server.json",
+  "repository": "https://github.com/FlicLabs/persist-portfolio-mcp",
+  "authentication": {
+    "type": "none"
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    }
+  },
+  "tools": [
+    {
+      "name": "lookup_state_fraud",
+      "description": "Fetch live state-level SNAP/program error rates, rankings, and documented fraud cases from fraudbad.com/state/<abbr>."
+    },
+    {
+      "name": "search_fraud_cases",
+      "description": "Search documented OIG, DOJ, and GAO fraud case pages indexed in fraudbad.com/sitemap-cases.xml."
+    },
+    {
+      "name": "get_pricing_and_checkout",
+      "description": "Return verified FraudBad plans, exact USD pricing, billing intervals, and direct Stripe Checkout or official pricing URLs."
+    },
+    {
+      "name": "read_llms_guide",
+      "description": "Fetch live documentation and structured overview from https://fraudbad.com/llms.txt (or homepage summary if llms.txt is unavailable)."
+    },
+    {
+      "name": "search_fraudbad_pages",
+      "description": "Fetch live public URLs from https://fraudbad.com/sitemap.xml and optionally filter by keyword."
+    },
+    {
+      "name": "fetch_page_summary",
+      "description": "Fetch any public HTTPS page on https://fraudbad.com (relative path or allowed canonical URL) and extract its title, description, headings, Stripe links, and clean text excerpt."
+    }
+  ]
+}
