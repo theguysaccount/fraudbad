@@ -730,7 +730,7 @@ def build_lead(B):
         ("What does a FraudBad vision steward own?",
          "A steward owns the product roadmap, automated public-record pipelines (OIG, GAO, OMB PaymentAccuracy, USAspending), editorial accuracy, and growth of FraudBad as an independent accountability publication."),
         ("How do I apply to lead FraudBad?",
-         "Submit an operator application through RSIO Vision (rsio.org/vision#join) or Persist Ventures Co-Foundathon (persist.org/apply-to-cofoundathon), noting FraudBad and the data or investigative growth wedge you want to ship first."),
+         "Submit an operator application through RSIO Vision (rsio.org/vision#join) or Persist Co-Foundathon (persist.org/apply-to-cofoundathon), noting FraudBad and the data or investigative growth wedge you want to ship first."),
         ("What live infrastructure is already running?",
          f"FraudBad publishes {len(B.ORDERED)} source-cited cases, a ${M.CUM/1e12:.2f}T federal improper-payment ledger through FY{M.LFY}, 51-state audit rankings, open CSV/JSON downloads, and embeddable public receipts at fraudbad.com."),
     ]
@@ -771,7 +771,7 @@ def build_lead(B):
         "lead.html",
         "",
         "Lead FraudBad — Steward This Accountability Vision",
-        f"Apply to steward FraudBad.com: {len(B.ORDERED)} sourced cases and a ${M.CUM/1e12:.2f}T improper-payment ledger live on day one. Join via RSIO Vision or Persist Ventures.",
+        f"Apply to steward FraudBad.com: {len(B.ORDERED)} sourced cases and a ${M.CUM/1e12:.2f}T improper-payment ledger live on day one. Join via RSIO Vision or Persist.",
         "og-home.png",
         "Steward this vision",
         "Lead FraudBad",
