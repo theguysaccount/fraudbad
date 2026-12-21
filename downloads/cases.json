@@ -806,7 +806,7 @@
     {
      "title": "FY2026 improper payments dataset: every program's results, root causes, recoveries and compliance (FY2004–FY2026)",
      "publisher": "PaymentAccuracy.gov (OMB and CFO Council); totals summed by FraudBad",
-     "date": "Nov 30, 2026",
+     "date": "Dec 21, 2026",
      "url": "https://paymentaccuracy.gov/assets/files/FY2026_Dataset.xlsx"
     },
     {
@@ -1224,7 +1224,7 @@
     {
      "title": "FY2026 improper payments dataset: every program's results, root causes, recoveries and compliance (FY2004–FY2026)",
      "publisher": "PaymentAccuracy.gov (OMB and CFO Council); totals summed by FraudBad",
-     "date": "Nov 30, 2026",
+     "date": "Dec 21, 2026",
      "url": "https://paymentaccuracy.gov/assets/files/FY2026_Dataset.xlsx"
     },
     {
@@ -1276,6 +1276,11 @@
      "source": "https://www.usaspending.gov/search"
     },
     {
+     "line": "September 2026 so far (Defense still reporting)",
+     "value": "$103.2B",
+     "source": "https://www.usaspending.gov/search"
+    },
+    {
      "line": "Last-week IT projects rated lower quality",
      "value": "2–6× more likely",
      "source": "https://www.nber.org/digest/mar14/use-it-or-lose-it-budget-rules"
@@ -1286,6 +1291,12 @@
      "title": "USAspending.gov spending-over-time data: federal contract obligations by fiscal month, FY2018–FY2025",
      "publisher": "USAspending.gov (U.S. Treasury), pulled by FraudBad",
      "date": "Nov 9, 2026",
+     "url": "https://www.usaspending.gov/search"
+    },
+    {
+     "title": "USAspending.gov spending-over-time data: federal contract obligations by fiscal month, FY2026 (Defense awards for late September not fully posted)",
+     "publisher": "USAspending.gov (U.S. Treasury), pulled by FraudBad",
+     "date": "Dec 21, 2026",
      "url": "https://www.usaspending.gov/search"
     },
     {
@@ -1755,7 +1766,7 @@
     {
      "title": "FY2026 improper payments dataset: every program's results, root causes, recoveries and compliance (FY2004–FY2026)",
      "publisher": "PaymentAccuracy.gov (OMB and CFO Council); totals summed by FraudBad",
-     "date": "Nov 30, 2026",
+     "date": "Dec 21, 2026",
      "url": "https://paymentaccuracy.gov/assets/files/FY2026_Dataset.xlsx"
     },
     {
@@ -1960,7 +1971,7 @@
     {
      "title": "FY2026 improper payments dataset: every program's results, root causes, recoveries and compliance (FY2004–FY2026)",
      "publisher": "PaymentAccuracy.gov (OMB and CFO Council); totals summed by FraudBad",
-     "date": "Nov 30, 2026",
+     "date": "Dec 21, 2026",
      "url": "https://paymentaccuracy.gov/assets/files/FY2026_Dataset.xlsx"
     },
     {

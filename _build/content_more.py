@@ -9,11 +9,12 @@ from content_soft import TYPE, SOFT_BIG, SIGNALS
 HERE = os.path.dirname(__file__)
 
 S.update({
-    "pa_data": ("FY2026 improper payments dataset: every program's results, root causes, recoveries and compliance (FY2004–FY2026)", "PaymentAccuracy.gov (OMB and CFO Council); totals summed by FraudBad", "Nov 30, 2026", "https://paymentaccuracy.gov/assets/files/FY2026_Dataset.xlsx"),
+    "pa_data": ("FY2026 improper payments dataset: every program's results, root causes, recoveries and compliance (FY2004–FY2026)", "PaymentAccuracy.gov (OMB and CFO Council); totals summed by FraudBad", "Dec 21, 2026", "https://paymentaccuracy.gov/assets/files/FY2026_Dataset.xlsx"),
     "pa_site": ("Agencies & programs: improper payment rates, FY2025", "PaymentAccuracy.gov", "accessed Nov 9, 2026", "https://www.paymentaccuracy.gov/agencies-and-programs"),
     "omb_m2119": ("M-21-19: Appendix C to Circular A-123, Requirements for Payment Integrity Improvement (root-cause definitions, Table 3)", "Office of Management and Budget", "Mar 5, 2021", "https://www.whitehouse.gov/wp-content/uploads/2021/03/M-21-19.pdf"),
     "gao_cfs": ("GAO-26-108073: audit of the FY2025 and FY2024 consolidated financial statements of the U.S. government", "U.S. Government Accountability Office", "Mar 19, 2026", "https://www.gao.gov/products/GAO-26-108073"),
     "usas_month": ("USAspending.gov spending-over-time data: federal contract obligations by fiscal month, FY2018–FY2025", "USAspending.gov (U.S. Treasury), pulled by FraudBad", "Nov 9, 2026", "https://www.usaspending.gov/search"),
+    "usas_sep26": ("USAspending.gov spending-over-time data: federal contract obligations by fiscal month, FY2026 (Defense awards for late September not fully posted)", "USAspending.gov (U.S. Treasury), pulled by FraudBad", "Dec 21, 2026", "https://www.usaspending.gov/search"),
     "doj_fca": ("False Claims Act settlements and judgments exceed $6.8B in fiscal year 2025", "U.S. Department of Justice", "Jan 16, 2026", "https://www.justice.gov/opa/pr/false-claims-act-settlements-and-judgments-exceed-68b-fiscal-year-2025"),
     "route50_snap": ("Agriculture focuses on SNAP fraud, while experts worry EBT theft will go unabated", "Route Fifty", "Dec 23, 2025", "https://www.route-fifty.com/digital-government/2025/12/agriculture-focuses-snap-fraud-while-experts-worry-ebt-theft-will-go-unabated/410362"),
     "treas_debt24": ("U.S. Government Receivables and Debt Collection Activities of Federal Agencies, FY2024 report to Congress", "U.S. Department of the Treasury, Bureau of the Fiscal Service", "FY2024 report", "https://fiscal.treasury.gov/files/debt-management/debt24.pdf"),
@@ -113,6 +114,10 @@ for fy, ms in MON.items():
                      "biggest": max(ms, key=lambda m: m["aggregated_amount"]) is ms[-1]}
 assert all(r["biggest"] for r in RUSH.values()), "September must be the biggest month every year we claim it"
 R25 = RUSH[2025]
+# FY2026 is shown as one "so far" row, not in the yearly claims: Defense awards post about 90 days late, so its September is
+# incomplete. Move it into RUSH (raise the 2025 cutoff above) once Defense's Sept 21-30 awards have posted.
+SEP26 = next(m["aggregated_amount"] for m in MON["2026"] if m["time_period"]["month"] == "12")
+assert SEP26 > 100e9
 RUSH_YEARS = sorted(RUSH)
 RUSH_MIN = min(r["share"] for r in RUSH.values())
 RUSH_MAX = max(r["share"] for r in RUSH.values())
@@ -166,6 +171,7 @@ NEW = [
             ("Versus an average October–August month", f"{R25['x']:.1f}×", "usas_month"),
             (f"September's share, FY{RUSH_YEARS[0]}–FY{RUSH_YEARS[-1]}", f"{_pct(RUSH_MIN)}–{_pct(RUSH_MAX)}", "usas_month"),
             (f"Years September was the biggest month", f"{len(RUSH)} of {len(RUSH)}", "usas_month"),
+            ("September 2026 so far (Defense still reporting)", _bn(SEP26/1e6), "usas_sep26"),
             ("Last-week IT projects rated lower quality", "2–6× more likely", "nber_ye"),
         ],
         "redact": ("Why each contract was signed in September", "NOT RECORDED"),
@@ -177,8 +183,8 @@ NEW = [
             "Economists Jeffrey Liebman and Neale Mahoney found agencies spend 4.9 times a normal week's amount in the last week of the year, and that last-week IT projects were 2 to 6 times more likely to be rated lower quality.",
             "USAspending shows when a contract was signed, not why. Nothing in the public record explains the timing.",
         ],
-        "sure": "Measured by FraudBad from USAspending.gov contract obligations by fiscal month (October is month 1). A September spike isn't proof of waste; some contracts are timed to the budget cycle for good reasons. Fiscal 2026 isn't shown because its last months are still being reported.",
-        "sources": ["usas_month", "nber_ye"],
+        "sure": "Measured by FraudBad from USAspending.gov contract obligations by fiscal month (October is month 1). A September spike isn't proof of waste; some contracts are timed to the budget cycle for good reasons. September 2026 is a partial count and isn't in the yearly comparison: as of December 21, 2026, USAspending showed $3.2 billion in Defense Department contracts for September 21–30, 2026, against $58.8 billion for the same ten days of 2025.",
+        "sources": ["usas_month", "usas_sep26", "nber_ye"],
     },
     {
         "slug": "shuttered-venue-grants",
